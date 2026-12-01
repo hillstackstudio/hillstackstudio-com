@@ -417,7 +417,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                 : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
             }`}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
@@ -432,7 +432,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                 : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
             }`}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
@@ -457,6 +457,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
               >
                 {/* Top Dark Brand Visual Stage */}
                 <div
+                  aria-hidden="true"
                   className="relative h-[248px] sm:h-[264px] w-full bg-[#0B0F19] overflow-hidden border-b border-slate-200/80"
                   style={{
                     backgroundImage:
@@ -488,8 +489,8 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                     {/* Eyebrow Tag */}
                     <div className="flex items-center gap-2 mb-2.5">
                       {isPartnerCard && (
-                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#169F94]/15 text-[#169F94]">
-                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#169F94]/15 text-[#0F766E]" aria-hidden="true">
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                             <path
                               strokeLinecap="round"
                               strokeLinejoin="round"
@@ -498,7 +499,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                           </svg>
                         </span>
                       )}
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#169F94]">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                         {service.tag}
                       </span>
                     </div>

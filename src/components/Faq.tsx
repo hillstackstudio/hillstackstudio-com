@@ -26,13 +26,13 @@ const defaultFaqs: FaqItem[] = [
     schemaAnswer: "People aren't clicking through long lists of Google links like they used to, they are asking AI for quick answers. When someone asks ChatGPT or Siri, \"Who is the best plumber near me for an emergency?\", the AI gives them 2 or 3 direct names. If your website isn't built for AI, those calls / bookings go straight to your competitors."
   },
   {
-    question: "Do older customers really use AI like ChatGPT to find businesses?",
+    question: "Do everyday customers really use AI to find local businesses?",
     answer: (
       <>
-        <strong className="font-semibold text-[#0B0F19]">Yes, even if they don't realize it!</strong> While younger generations might open the ChatGPT app, older customers use AI every day through Google's new top-of-page summary boxes, voice search on iPhones (Siri) and smart speakers. Whenever someone speaks or types a question into Google today, an AI engine is generating the answer.
+        <strong className="font-semibold text-[#0B0F19]">Yes, often without thinking about it!</strong> While some people directly ask apps like ChatGPT and Gemini, millions of local customers interact with AI search every day through Google's top-of-page AI Overviews, voice searches on iPhone (Siri), and smart home speakers. Whenever someone speaks or types a question today, an AI engine is generating the answer.
       </>
     ),
-    schemaAnswer: "Yes, even if they don't realize it! While younger generations might open the ChatGPT app, older customers use AI every day through Google's new top-of-page summary boxes, voice search on iPhones (Siri) and smart speakers. Whenever someone speaks or types a question into Google today, an AI engine is generating the answer."
+    schemaAnswer: "Yes, often without thinking about it! While some people directly ask apps like ChatGPT and Gemini, millions of local customers interact with AI search every day through Google's top-of-page AI Overviews, voice searches on iPhone (Siri), and smart home speakers. Whenever someone speaks or types a question today, an AI engine is generating the answer."
   },
   {
     question: "How much time will my business need to invest during the project?",
@@ -104,6 +104,7 @@ const Faq: React.FC<FaqProps> = ({
                 }`}
               >
                 <button
+                  id={`faq-question-${index}`}
                   type="button"
                   onClick={() => toggleItem(index)}
                   aria-expanded={isOpen}
@@ -121,7 +122,7 @@ const Faq: React.FC<FaqProps> = ({
                         ? 'bg-black text-[#169F94] rotate-45 shadow-xs' 
                         : 'bg-slate-100 text-slate-700 group-hover:bg-black group-hover:text-[#169F94]'
                     }`}
-                    aria-label={isOpen ? "Collapse question" : "Expand question"}
+                    aria-hidden="true"
                   >
                     <svg 
                       className="w-4 h-4 transition-transform duration-300" 
@@ -138,17 +139,17 @@ const Faq: React.FC<FaqProps> = ({
                   </span>
                 </button>
 
-                {isOpen && (
-                  <div 
-                    id={`faq-answer-${index}`} 
-                    role="region"
-                    className="px-6 pb-6 pt-0 sm:px-7 sm:pb-7 text-slate-600 text-sm sm:text-base leading-relaxed text-left"
-                  >
-                    <div className="pt-3.5 border-t border-slate-100">
-                      <p>{item.answer}</p>
-                    </div>
+                <div 
+                  id={`faq-answer-${index}`} 
+                  role="region"
+                  aria-labelledby={`faq-question-${index}`}
+                  hidden={!isOpen}
+                  className="px-6 pb-6 pt-0 sm:px-7 sm:pb-7 text-slate-600 text-sm sm:text-base leading-relaxed text-left"
+                >
+                  <div className="pt-3.5 border-t border-slate-100">
+                    <p>{item.answer}</p>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

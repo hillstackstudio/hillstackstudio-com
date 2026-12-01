@@ -6,12 +6,14 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  noindex?: boolean;
 }
 
 const {
   title = "Hill Stack Studio | Locally Rooted. AI Optimized.",
   description = "Hill Stack Studio ensures every local business has the visibility, technology and personal support needed to thrive in the age of AI search across Seattle, Puyallup, Tacoma, Pierce County and the Pacific Northwest.",
-  image = "/dark-logo.svg"
+  image = "/og-image.png",
+  noindex = false
 } = Astro.props;
 
 const siteUrl = Astro.site || new URL('https://hillstackstudio.com');
@@ -25,7 +27,11 @@ const ogImageUrl = new URL(image, siteUrl).href;
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonicalUrl} />
+  {noindex ? (
+    <meta name="robots" content="noindex, follow" />
+  ) : (
+    <link rel="canonical" href={canonicalUrl} />
+  )}
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
@@ -34,11 +40,20 @@ const ogImageUrl = new URL(image, siteUrl).href;
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={ogImageUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Hill Stack Studio" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageUrl} />
 
   <!-- Icons -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/dark-logo.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
   <!-- Non-render-blocking Google Fonts (only actively used families) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />

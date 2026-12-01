@@ -113,7 +113,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   required
                   autoComplete="name"
                   disabled={status === 'submitting'}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 text-sm disabled:opacity-60"
+                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
                   placeholder="e.g. Anita Site"
                 />
               </div>
@@ -129,7 +129,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   required
                   autoComplete="email"
                   disabled={status === 'submitting'}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 text-sm disabled:opacity-60"
+                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
                   placeholder="anita@example.com"
                 />
               </div>
@@ -144,7 +144,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   name="phone"
                   autoComplete="tel"
                   disabled={status === 'submitting'}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 text-sm disabled:opacity-60"
+                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
                   placeholder="+1 (555) 000-0000"
                 />
               </div>
@@ -159,7 +159,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   name="website"
                   autoComplete="url"
                   disabled={status === 'submitting'}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 text-sm disabled:opacity-60"
+                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
                   placeholder="https://example.com"
                 />
               </div>
@@ -174,7 +174,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   rows={4}
                   required
                   disabled={status === 'submitting'}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-400 text-sm resize-none disabled:opacity-60"
+                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm resize-none disabled:opacity-60"
                   placeholder="Tell us about your business or current website..."
                 ></textarea>
               </div>

@@ -27,7 +27,7 @@ const defaultWorks: WorkItem[] = [
     description:
       'We partnered with Live Right Chiropractic to audit and rebuild their website from the ground up. Pairing a modern, mobile-first patient experience with AEO and local SEO architecture that makes scheduling an initial consultation effortless while improving their business visibility across AI and search engines.',
     expectations: [
-      'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT, Gemini & Perplexity',
+      'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT, Gemini & Siri',
       'Streamlined mobile-first booking flow driving more patient consultation inquiries',
       'Optimized custom site with 98/100 performance and 100/100 SEO scores',
     ],
@@ -105,6 +105,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
             {work.images.map((img, idx) => (
               <div
                 key={img.src}
+                aria-hidden={idx !== activeSlide}
                 className="w-full h-full shrink-0 flex items-center justify-center relative overflow-hidden"
                 style={
                   img.variant === 'mobile'
@@ -127,8 +128,9 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
                     <img
                       src={img.src}
                       alt={img.alt}
-                      className="h-full w-auto max-w-full object-contain rounded-[24px] sm:rounded-[30px] shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+                      className="h-full w-auto max-w-full object-contain rounded-[24px] sm:rounded-[30px] border-[5px] sm:border-[6px] border-[#1A202C] ring-1 ring-white/15 shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 )}
@@ -140,6 +142,9 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
         {/* Image Carousel Controls (Progress Bar + Prev / Next Arrows) */}
         {totalSlides > 1 && (
           <div className="mt-4 flex items-center justify-between gap-5">
+            <p className="sr-only" aria-live="polite">
+              {`Showing image ${activeSlide + 1} of ${totalSlides} for ${work.company}`}
+            </p>
             <div
               className="flex-1 h-1 rounded-full bg-slate-200/90 relative overflow-hidden"
               aria-hidden="true"
@@ -165,7 +170,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
                     : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
                 }`}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
@@ -180,7 +185,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
                     : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
                 }`}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </button>

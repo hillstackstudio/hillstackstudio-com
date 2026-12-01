@@ -21,9 +21,9 @@
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
-  /* Default site-wide headline styling (excluding the hero landing headline and fraunces font) */
+  /* Default site-wide headline styling (excluding the hero landing headline, fraunces font, and footer headings) */
   h1:not(.hero-landing-headline):not(.font-fraunces),
-  h2:not(.hero-landing-headline):not(.font-fraunces) {
+  h2:not(.hero-landing-headline):not(.font-fraunces):not(.footer-heading) {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 800;
     line-height: 1.08;
@@ -32,7 +32,7 @@
 
   @media (max-width: 639px) {
     h1:not(.hero-landing-headline),
-    h2:not(.hero-landing-headline) {
+    h2:not(.hero-landing-headline):not(.footer-heading) {
       font-size: clamp(2.5rem, 9vw, 2.75rem);
       line-height: 1.06;
     }

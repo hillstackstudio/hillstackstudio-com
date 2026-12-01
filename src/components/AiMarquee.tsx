@@ -82,26 +82,30 @@ export const AiMarquee: React.FC<AiMarqueeProps> = ({
             WebkitBackfaceVisibility: 'hidden',
           }}
         >
-          {marqueeItems.map((brand, index) => (
-            <div
-              key={`${brand.name}-${index}`}
-              className="flex-shrink-0 flex items-center justify-center h-9 sm:h-11 md:h-13 lg:h-14 px-3"
-            >
-              <img
-                src={brand.logoSrc}
-                alt={`${brand.name} logo`}
-                width={300}
-                height={78}
-                className="h-full w-auto object-contain max-w-[140px] sm:max-w-[180px] md:max-w-[220px] opacity-90"
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                style={{
-                  aspectRatio: '300 / 78',
-                }}
-              />
-            </div>
-          ))}
+          {marqueeItems.map((brand, index) => {
+            const isDuplicate = index >= aiBrands.length;
+            return (
+              <div
+                key={`${brand.name}-${index}`}
+                aria-hidden={isDuplicate || undefined}
+                className="flex-shrink-0 flex items-center justify-center h-9 sm:h-11 md:h-13 lg:h-14 px-3"
+              >
+                <img
+                  src={brand.logoSrc}
+                  alt={isDuplicate ? '' : `${brand.name} logo`}
+                  width={300}
+                  height={78}
+                  className="h-full w-auto object-contain max-w-[140px] sm:max-w-[180px] md:max-w-[220px] opacity-90"
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  style={{
+                    aspectRatio: '300 / 78',
+                  }}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

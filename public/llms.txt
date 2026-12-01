@@ -48,8 +48,10 @@ We equip your website with clean, structured machine-readable code (`@graph` JSO
 
 ## Regional Service Coverage
 - Seattle, WA
-- Puyallup, WA
+- Bellevue, WA
 - Tacoma, WA
+- Puyallup, WA
+- King County, WA
 - Pierce County, WA
 - Pacific Northwest (PNW)
 
