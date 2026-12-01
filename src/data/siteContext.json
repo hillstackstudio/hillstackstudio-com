@@ -10,19 +10,24 @@
   },
   "services": [
     {
-      "name": "AEO & SEO Website Audit",
+      "name": "AEO / SEO Website Audit",
       "description": "An in-depth look at why local customers might be missing your business online. We uncover why search engines and AI assistants are skipping over your website.",
-      "href": "/services#audit"
+      "href": "/#contact"
     },
     {
-      "name": "Custom Web Design & Development",
-      "description": "Clean custom code and modern website redesigns engineered for fast page loads, AI search recommendations and customer conversion.",
-      "href": "/services#web-design"
+      "name": "Custom Website Redesign",
+      "description": "Using your old website as a starting point, we design original layouts tailored to your brand. These are Mobile-first designs crafted for clarity and customer conversion.",
+      "href": "/#contact"
     },
     {
-      "name": "Hosting & Administration",
-      "description": "Fast, quality cloud hosting and ongoing technical care. We handle your website's speed, security, backups and regular content updates for you behind the scenes.",
-      "href": "/services#hosting"
+      "name": "Web Development",
+      "description": "Using information found during our audit, we build your custom website on a modern foundation that makes it easy for search engines and your local customers to find you and book your services.",
+      "href": "/#contact"
+    },
+    {
+      "name": "Local Partner Program",
+      "description": "Launching your new site is just the starting point. To ensure your website never goes out of date again, you'll gain a dedicated team that works to keep your business profiles sync'd and your website discoverable, fully optimized & updated without you ever having to lift a finger.",
+      "href": "/#contact"
     }
   ],
   "primaryCallToAction": "Audit Your Website",

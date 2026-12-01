@@ -1,21 +1,18 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+
+export interface WorkImage {
+  src: string;
+  alt: string;
+  variant: 'desktop' | 'mobile';
+}
 
 export interface WorkItem {
   id: string;
   company: string;
   domain: string;
-  category: string;
-  image?: string;
-  video?: string;
-  testimonial: string;
-  author: {
-    name: string;
-    title: string;
-    avatar?: string;
-    initials: string;
-  };
-  metrics?: string[];
-  color?: string;
+  description: string;
+  expectations: string[];
+  images: WorkImage[];
 }
 
 interface RecentWorkProps {
@@ -25,41 +22,244 @@ interface RecentWorkProps {
 const defaultWorks: WorkItem[] = [
   {
     id: 'liverightchiro',
-    company: 'Live Right Chiro',
-    domain: 'live-right-chiro.pages.dev',
-    category: 'Chiropractic & Wellness',
-    video: '/videos/recent-work-lrc.mp4',
-    image: '/images/recent-work/live-right-chiro.png',
-    testimonial:
-      '"It was a pleasure working with Hill Stack Studio, our traffic has increased significantly with higher rankings on Google and ChatGPT. We’re also converting a larger percentage of website traffic with better user engagement and more patient inquiries."',
-    author: {
-      name: 'Dr. Calvin Smolich',
-      title: 'Owner, Live Right Chiro',
-      initials: 'CS',
-    },
-    metrics: ['+140% Web Traffic', '97/100 Performance', '100/100 SEO Score'],
-    color: '#0B0F19',
+    company: 'Live Right Chiropractic',
+    domain: 'liverightchiro.com',
+    description:
+      'We partnered with Live Right Chiropractic to audit and rebuild their website from the ground up. Pairing a modern, mobile-first patient experience with AEO and local SEO architecture that makes scheduling an initial consultation effortless while improving their business visibility across AI and search engines.',
+    expectations: [
+      'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT, Gemini & Perplexity',
+      'Streamlined mobile-first booking flow driving more patient consultation inquiries',
+      'Optimized custom site with 98/100 performance and 100/100 SEO scores',
+    ],
+    images: [
+      {
+        src: '/images/recent-work/live-right-chiro-desktop.webp',
+        alt: 'Live Right Chiropractic desktop landing page',
+        variant: 'desktop',
+      },
+      {
+        src: '/images/recent-work/live-right-chiro-mobile.webp',
+        alt: 'Live Right Chiropractic mobile website view',
+        variant: 'mobile',
+      },
+    ],
   },
 ];
 
-const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
-  const currentWork = works[0] || defaultWorks[0];
-  const videoRef = React.useRef<HTMLVideoElement>(null);
+interface WorkItemRowProps {
+  work: WorkItem;
+  reversed?: boolean;
+}
 
-  React.useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.defaultMuted = true;
-      videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {});
+const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const totalSlides = work.images.length;
+  const canPrev = activeSlide > 0;
+  const canNext = activeSlide < totalSlides - 1;
+
+  const goPrev = () => {
+    if (canPrev) setActiveSlide((prev) => prev - 1);
+  };
+
+  const goNext = () => {
+    if (canNext) setActiveSlide((prev) => prev + 1);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (delta > 40) {
+      goNext();
+    } else if (delta < -40) {
+      goPrev();
     }
-  }, []);
+  };
 
   return (
-    <section id="recent-work" className="py-20 md:py-28 border-b border-slate-200/80 relative overflow-hidden">
+    <div
+      className={`flex flex-col ${
+        reversed ? 'lg:flex-row-reverse' : 'lg:flex-row'
+      } gap-8 md:gap-12 lg:gap-16 items-center`}
+    >
+      {/* Image Showcase Column (with image-only carousel controls) */}
+      <div className="w-full lg:w-[58%]">
+        <div
+          className="relative w-full aspect-[16/11] rounded-2xl overflow-hidden bg-[#0B0F19] border border-slate-200/90 shadow-[0_18px_45px_-12px_rgba(11,15,25,0.18)]"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={`${work.company} screenshots`}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div
+            className="flex w-full h-full transition-transform duration-500 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+          >
+            {work.images.map((img, idx) => (
+              <div
+                key={img.src}
+                className="w-full h-full shrink-0 flex items-center justify-center relative overflow-hidden"
+                style={
+                  img.variant === 'mobile'
+                    ? {
+                        background:
+                          'radial-gradient(circle at 50% 35%, rgba(22, 159, 148, 0.22) 0%, rgba(22, 159, 148, 0.05) 45%, #0B0F19 78%)',
+                      }
+                    : undefined
+                }
+              >
+                {img.variant === 'desktop' ? (
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="w-full h-full object-cover object-top"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                  />
+                ) : (
+                  <div className="h-full py-3.5 sm:py-5 px-4 flex items-center justify-center">
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      className="h-full w-auto max-w-full object-contain rounded-[24px] sm:rounded-[30px] shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Image Carousel Controls (Progress Bar + Prev / Next Arrows) */}
+        {totalSlides > 1 && (
+          <div className="mt-4 flex items-center justify-between gap-5">
+            <div
+              className="flex-1 h-1 rounded-full bg-slate-200/90 relative overflow-hidden"
+              aria-hidden="true"
+            >
+              <div
+                className="absolute top-0 bottom-0 rounded-full bg-[#169F94] transition-[left] duration-300 ease-out"
+                style={{
+                  width: `${100 / totalSlides}%`,
+                  left: `${(activeSlide / totalSlides) * 100}%`,
+                }}
+              />
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={goPrev}
+                disabled={!canPrev}
+                aria-label={`Previous ${work.company} image`}
+                className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2 ${
+                  canPrev
+                    ? 'border-slate-300/90 bg-white/90 text-[#0B0F19] shadow-sm hover:border-[#169F94] hover:bg-[#169F94] hover:text-white hover:scale-105 active:scale-95 cursor-pointer'
+                    : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                disabled={!canNext}
+                aria-label={`Next ${work.company} image`}
+                className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2 ${
+                  canNext
+                    ? 'border-slate-300/90 bg-white/90 text-[#0B0F19] shadow-sm hover:border-[#169F94] hover:bg-[#169F94] hover:text-white hover:scale-105 active:scale-95 cursor-pointer'
+                    : 'border-slate-200 bg-white/60 text-slate-400 opacity-50 cursor-not-allowed'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Text Content Column (No eyebrow pills, no category tags) */}
+      <div className="w-full lg:w-[42%] flex flex-col justify-center">
+        <h3 className="text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-[#0B0F19] tracking-tight leading-[1.1] mb-4 sm:mb-5">
+          {work.company}
+        </h3>
+
+        <p className="text-slate-600 text-base sm:text-lg leading-relaxed mb-7">
+          {work.description}
+        </p>
+
+        {/* Key Expectations */}
+        <div className="mb-8">
+          <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 border-b border-slate-200/90 pb-2.5 mb-4">
+            Key Expectations
+          </h4>
+          <ul className="space-y-3.5">
+            {work.expectations.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-3 text-slate-700 text-sm sm:text-base leading-relaxed"
+              >
+                <svg
+                  className="w-5 h-5 text-[#169F94] shrink-0 mt-0.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* View Live Site CTA */}
+        <a
+          href={`https://${work.domain}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2.5 w-fit self-center lg:self-start px-7 py-3.5 rounded-full bg-black hover:bg-slate-900 text-white font-bold text-xs uppercase tracking-[0.14em] shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2"
+        >
+          <span>View Live Site</span>
+          <svg
+            className="w-4 h-4 text-white/80 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7V16" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  );
+};
+
+const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
+  return (
+    <section
+      id="recent-work"
+      className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 border-b border-slate-200/80 relative overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header matching site design system */}
-        <div className="text-center mb-12 sm:mb-16 max-w-3xl mx-auto">
-          <h2 
+        <div className="text-center mb-14 sm:mb-20 max-w-3xl mx-auto">
+          <h2
             className="text-[2rem] xs:text-[2.25rem] sm:text-4xl md:text-5xl font-black text-[#0B0F19] tracking-[-0.03em] leading-[1.12] sm:leading-[1.08]"
             style={{
               fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -68,67 +268,15 @@ const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
             }}
           >
             <span className="block">Built for discovery,</span>
-            <span className="block whitespace-nowrap">Designed to convert</span>
+            <span className="block sm:whitespace-nowrap">Designed for conversion</span>
           </h2>
         </div>
 
-        {/* Showcase Layout: Video showcase above description */}
-        <div className="max-w-4xl mx-auto">
-          {/* Site Showcase Display */}
-          <div className="w-full mb-8 sm:mb-10">
-            <a
-              href={`https://${currentWork.domain}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${currentWork.company} website (opens in a new tab)`}
-              className="block group"
-            >
-              <video 
-                ref={videoRef}
-                autoPlay 
-                loop 
-                muted 
-                playsInline 
-                poster={currentWork.image}
-                className="w-full h-auto rounded-xl shadow-lg"
-              >
-                <source src={currentWork.video || "/videos/recent-work-lrc.mp4"} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-            </a>
-          </div>
-
-          {/* Details below: Tailwind Horizontal Card with Author on Left, Description on Right */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-10 border border-slate-200/80 shadow-xl">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-              {/* Author Profile (CS icon and text below): below description on mobile, on left on desktop */}
-              <div className="order-2 md:order-1 w-full md:w-auto flex flex-col items-center text-center pt-6 md:pt-0 border-t md:border-t-0 md:border-r border-slate-200/80 md:pr-8 md:min-w-[240px] shrink-0">
-                {currentWork.author.avatar ? (
-                  <img
-                    src={currentWork.author.avatar}
-                    alt={currentWork.author.name}
-                    className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm mb-3"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-black text-white font-bold flex items-center justify-center text-base shadow-md mb-3">
-                    {currentWork.author.initials}
-                  </div>
-                )}
-                <div>
-                  <h4 className="text-lg font-bold text-[#0B0F19] mb-1">{currentWork.author.name}</h4>
-                  <p className="text-sm sm:text-base text-slate-500 font-normal">{currentWork.author.title}</p>
-                </div>
-              </div>
-
-              {/* Description: above author on mobile, on right on desktop */}
-              <div className="order-1 md:order-2 flex-1 flex flex-col items-start">
-                {/* Main Testimonial Quote / Description */}
-                <blockquote className="text-base sm:text-lg font-normal text-[#0B0F19] leading-relaxed">
-                  {currentWork.testimonial}
-                </blockquote>
-              </div>
-            </div>
-          </div>
+        {/* Work Items List */}
+        <div className="flex flex-col gap-16 md:gap-28">
+          {works.map((work, index) => (
+            <WorkItemRow key={work.id} work={work} reversed={index % 2 === 1} />
+          ))}
         </div>
       </div>
     </section>

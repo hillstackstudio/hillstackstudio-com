@@ -29,8 +29,8 @@ import siteContext from '../data/siteContext.json';
       regionalKeywords={siteContext.regionalKeywords}
     />
 
-    <RecentWork client:visible />
     <Services client:load services={siteContext.services} />
+    <RecentWork client:visible />
     <Advantage />
     <WebsiteCost />
     <Pricing />

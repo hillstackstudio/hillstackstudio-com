@@ -14,9 +14,10 @@ export default defineConfig({
     '/our-work': '/#recent-work',
     '/advantage': '/#advantage',
     '/faq': '/#faq',
-    '/services/generative-engine-optimization': '/services',
-    '/services/answer-engine-optimization': '/services',
-    '/services/custom-web-design-development': '/services',
+    '/services': '/#services',
+    '/services/generative-engine-optimization': '/#services',
+    '/services/answer-engine-optimization': '/#services',
+    '/services/custom-web-design-development': '/#services',
     '/accessiblity': '/accessibility'
   }
 });
