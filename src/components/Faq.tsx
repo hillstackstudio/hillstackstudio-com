@@ -119,8 +119,8 @@ const Faq: React.FC<FaqProps> = ({
                   <span 
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
                       isOpen 
-                        ? 'bg-black text-[#169F94] rotate-45 shadow-xs' 
-                        : 'bg-slate-100 text-slate-700 group-hover:bg-black group-hover:text-[#169F94]'
+                        ? 'bg-slate-200/80 text-[#0B0F19] ring-1 ring-inset ring-slate-700 rotate-45' 
+                        : 'bg-slate-100 text-slate-700 group-hover:bg-slate-200/80 group-hover:text-[#0B0F19]'
                     }`}
                     aria-hidden="true"
                   >

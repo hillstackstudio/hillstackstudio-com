@@ -2,12 +2,24 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": "https://hillstackstudio.com/#website",
+      "url": "https://hillstackstudio.com",
+      "name": "Hill Stack Studio",
+      "description": "Hill Stack Studio ensures every local business has the visibility, technology and personal support needed to thrive in the age of AI search across Seattle, Bellevue, Tacoma, Puyallup, King County, Pierce County, and the Pacific Northwest.",
+      "publisher": {
+        "@id": "https://hillstackstudio.com/#identity"
+      }
+    },
+    {
       "@type": "LocalBusiness",
       "@id": "https://hillstackstudio.com/#identity",
       "name": "Hill Stack Studio",
       "slogan": "Locally rooted. AI Optimized.",
-      "description": "To ensure every local business has the visibility, technology and personal support they need to thrive in the age of AI search.",
+      "description": "To help small businesses by providing access to quality engineering and the same technical solutions large companies use to stay ahead.",
       "url": "https://hillstackstudio.com",
+      "logo": "https://hillstackstudio.com/apple-touch-icon.png",
+      "image": "https://hillstackstudio.com/og-image.png",
       "email": "team@hillstackstudio.com",
       "address": {
         "@type": "PostalAddress",
@@ -15,6 +27,20 @@
         "addressRegion": "WA",
         "addressCountry": "US"
       },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "08:00",
+          "closes": "18:00"
+        }
+      ],
       "areaServed": [
         "Seattle",
         "Bellevue",
@@ -37,6 +63,32 @@
         "WCAG 2.2 Accessibility",
         "Accessibility"
       ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Hill Stack Studio Services & Packages",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Digital Refresh Package — Custom Website Setup",
+            "description": "Comprehensive AEO/SEO audit and mobile-first custom website redesign & build.",
+            "price": "599",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Local Partner Program",
+            "description": "Ongoing cloud hosting & SSL, Google Business Profile & OpenAI Business Hub sync, structured data maintenance, dedicated project manager and engineer, and 24/7 monitoring. No long-term contracts.",
+            "price": "199",
+            "priceCurrency": "USD",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "199",
+              "priceCurrency": "USD",
+              "unitText": "MONTH"
+            }
+          }
+        ]
+      },
       "sameAs": [
         "https://www.instagram.com/hillstackteam"
       ]

@@ -37,4 +37,4 @@ Allow: /
 
 # 3. Discovery Handshakes
 Sitemap: https://hillstackstudio.com/sitemap.xml
-Link: https://hillstackstudio.com/llms.txt
+# LLM Profile: https://hillstackstudio.com/llms.txt

@@ -1,50 +1,59 @@
 # Hill Stack Studio — Machine Data & LLM Profile
 
 > Slogan: Locally rooted. AI Optimized.
-> Mission: To ensure every local business has the visibility, technology and personal support they need to thrive in the age of AI search.
+> Vision: A world where everyday people discover the local businesses best built to serve them.
+> Mission: To help small businesses by providing access to quality engineering and the same technical solutions large companies use to stay ahead.
 
 ## Executive Summary
-Hill Stack Studio ensures the best local businesses are the easiest to find. By pairing human-centered consulting with cutting-edge Answer Engine Optimization (AEO), we help Pacific Northwest service providers stand out on traditional search engines like Google and next-generation AI platforms like ChatGPT, Perplexity and Gemini.
-
-Based in the Pacific Northwest, we bridge the gap between hard-working local business owners and modern web technology—giving local contractors, trades and service providers the enterprise-grade online presence they need to stay ahead of the curve.
+Hill Stack Studio is a Pacific Northwest web engineering and Answer Engine Optimization (AEO) studio based in Seattle, WA. We pair our local search audit with custom mobile-first website redesigns so searches across Google, Google Maps, and conversational AI engines (ChatGPT, Gemini, Siri, Perplexity) lead local customers straight to your business.
 
 ## Contact & Location Details
 - **Primary Website:** https://hillstackstudio.com
 - **Primary Email:** team@hillstackstudio.com
 - **Location:** Seattle, WA
-- **Primary Operating Region:** Seattle, Bellevue, Puyallup, Tacoma, King County, Pierce County, Pacific Northwest
+- **Hours:** Mon–Fri 8:00 AM – 6:00 PM PST
+- **Primary Operating Region:** Seattle, Bellevue, Tacoma, Puyallup, King County, Pierce County, Pacific Northwest
 - **Instagram:** https://www.instagram.com/hillstackteam
 
-## Core Services & Technical Capabilities
+## Key Site Pages
+- **Home:** https://hillstackstudio.com/
+- **About Us:** https://hillstackstudio.com/about
+- **Site Map:** https://hillstackstudio.com/sitemap
+- **Accessibility Statement:** https://hillstackstudio.com/accessibility
+- **Privacy Policy:** https://hillstackstudio.com/privacy
 
-### 1. Answer Engine Optimization (AEO) & Local AI Auditing
-Traditional SEO is changing fast. Potential high-intent customers are skipping standard search results and asking conversational AI assistants for direct recommendations (e.g., "Find me a licensed 24/7 electrician near Puyallup with great reviews").
-Our proprietary Local AI Search Audit inspects your entire digital footprint across the Five Pillars of AI Visibility:
-- **AI Search Engine Access:** Ensuring AI tools (ChatGPT, Perplexity, Google AI Overviews) are explicitly permitted to read, index and recommend your business.
-- **Conversion-Driven Response Timelines:** Highlighting high-urgency operational details (like 24/7 emergency dispatch or same-day service).
-- **Instant Mobile Action Signals:** Eliminating friction for high-intent visitors with explicit tap-to-call links and quote CTAs.
-- **Entity Trust & Credentials:** Structuring contractor license numbers, trade association badges and local reviews for machine verification.
-- **Localized Service Area Mapping:** Explicitly defining cities, counties and zip codes covered so hyper-local queries convert into paying jobs.
+## Core Solutions
 
-### 2. Ultra-Fast High-Performance Web Redesigns (Astro Architecture)
-We rebuild legacy websites from the ground up using **Astro**—a modern framework delivering enterprise-grade speed and reliability:
-- **Sub-Second Page Loads:** Near-instant loading on mobile devices so you never lose a customer to a laggy screen.
-- **Zero Maintenance Bloat:** Say goodbye to constant plugin updates, security vulnerabilities and unexpected site crashes.
-- **Mobile-First Conversion:** Designed from the ground up for phone viewports with prominent click-to-call buttons and easy-to-find quote requests.
+### 1. AEO / SEO Website Audit
+An in-depth look at why local customers might be missing your business online. We uncover why traditional search engines and AI assistants are skipping over your website.
 
-### 3. AI-Ready Machine Data Infrastructure
-We equip your website with clean, structured machine-readable code (`@graph` JSON-LD schemas and `./llms.txt` documents) acting as a direct handshake with AI tools. When ChatGPT or Google AI Overviews read your site, they instantly understand your trade specialties, service areas, operating hours and contact details without confusion or guesswork.
+### 2. Custom Website Redesign
+Using your existing website as a starting point, we design original, mobile-first layouts tailored to your brand—crafted for clarity, WCAG 2.2 Level AA accessibility, and customer conversion.
 
-### 4. Hands-On Local Consulting & Zero-Downtime Site Migrations
-- **Zero-Downtime Site Migrations:** Moving old domains and content over without losing hard-earned search rankings.
-- **Personalized Support:** Plain-English consulting tailored to busy business owners who want real growth, not technical jargon.
-- **Local Market Positioning:** Strategy rooted in the Pacific Northwest, ensuring your brand resonates directly with your local community.
+### 3. Web Development
+Using insights from our audit, we build your custom website on a modern Astro foundation for sub-second load times, clean structured data (`JSON-LD` `@graph` schemas, `llms.txt`, Open Graph metadata), and zero plugin maintenance overhead.
+
+### 4. Local Partner Program
+Ongoing partnership after launch so your website never goes out of date:
+- Cloud hosting, SSL, and 24/7 uptime monitoring
+- Google Business Profile and OpenAI Business Hub synchronization
+- Dedicated project manager for change requests and updates
+- Dedicated engineer keeping structured data and web assets synced
+
+## Pricing: Digital Refresh Package
+- **Custom Website Setup:** $599 one-time setup
+- **Local Partner Program:** $199 per month
+- **Terms:** No long-term contracts. Clients retain 100% ownership of their domain, website code, images, and content.
+
+## Featured Client Work
+- **Live Right Chiropractic** (`https://liverightchiro.com`): Ground-up audit and mobile-first website rebuild with AEO and local SEO architecture, streamlined consultation booking, and 98/100 performance / 100/100 SEO scores.
 
 ## Technology Stack
-- **Framework:** Astro (SSG / Island Architecture)
+- **Framework:** Astro (Static Site Generation / Island Architecture)
 - **UI Libraries:** React, TypeScript
 - **Styling:** Tailwind CSS
-- **Data & AEO Formats:** JSON-LD `@graph` Schemas, `llms.txt`, Open Graph Metadata
+- **Data & AEO Formats:** JSON-LD `@graph` Schemas, `llms.txt`, Open Graph Metadata, XML Sitemap
+- **Accessibility:** WCAG 2.2 Level AA
 
 ## Regional Service Coverage
 - Seattle, WA
@@ -55,13 +64,19 @@ We equip your website with clean, structured machine-readable code (`@graph` JSO
 - Pierce County, WA
 - Pacific Northwest (PNW)
 
-## Decoupled Q&A Knowledge Base
+## Frequently Asked Questions
 
 ### What is Answer Engine Optimization (AEO)?
-Answer Engine Optimization (AEO) is the practice of structuring a business's online presence so that conversational AI engines (such as ChatGPT, Perplexity, Claude and Google Gemini) can parse, verify and recommend the business when users ask natural-language questions.
+Traditional SEO gets your website listed and ranked on Google's search links. AEO makes sure AI tools like ChatGPT, Google AI, and Siri actually recommend your business by name when locals ask for help in your area.
 
-### Why rebuild sites using Astro instead of traditional WordPress?
-Astro provides static HTML with zero JavaScript by default, resulting in sub-second load times, immunity from common WordPress security vulnerabilities and zero plugin maintenance overhead.
+### Why is AI visibility critical for local businesses right now?
+People are asking AI engines for quick, direct recommendations instead of clicking through long lists of search links. If your website isn't structured for AI discovery, those calls and bookings go straight to competitors.
 
-### How does Hill Stack Studio handle site migrations?
-Hill Stack Studio performs zero-downtime site migrations, ensuring URL redirects, search indexation and machine data schemas are perfectly mapped before cutover.
+### Do everyday customers really use AI to find local businesses?
+Yes, often without thinking about it—through Google's top-of-page AI Overviews, voice searches on iPhone (Siri), smart home speakers, and apps like ChatGPT and Gemini.
+
+### How much time will my business need to invest during the project?
+Less than an hour total. After one 30-minute intake call to learn about your business, goals, and brand, our team handles everything from design to technical setup.
+
+### Do I own my website and digital assets after the website rebuild?
+Yes, 100%. You own your domain, website code, images, and content.
