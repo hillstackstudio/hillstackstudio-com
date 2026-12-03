@@ -46,7 +46,7 @@ Ongoing partnership after launch so your website never goes out of date:
 - **Terms:** No long-term contracts. Clients retain 100% ownership of their domain, website code, images, and content.
 
 ## Featured Client Work
-- **Live Right Chiropractic** (`https://liverightchiro.com`): Ground-up audit and mobile-first website rebuild with AEO and local SEO architecture, streamlined consultation booking, and 98/100 performance / 100/100 SEO scores.
+- **Live Right Chiropractic** (`https://liverightchiro.com`): Ground-up audit and mobile-first website rebuild with AEO and local SEO architecture, streamlined consultation booking, and 98/100 performance, 100/100 SEO, and 3/3 Agentic Browsing scores on Lighthouse.
 
 ## Technology Stack
 - **Framework:** Astro (Static Site Generation / Island Architecture)

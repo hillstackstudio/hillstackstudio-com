@@ -36,13 +36,13 @@ const {
       </a>
       <div class="space-y-2">
         <div class="flex items-center gap-2 text-base text-slate-600 font-medium">
-          <svg class="w-5 h-5 text-[#0B0F19] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="w-5 h-5 text-[#169F94] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
           </svg>
           <span>Based in Seattle, WA</span>
         </div>
         <div class="flex items-center gap-2 text-base text-slate-600 font-medium">
-          <svg class="w-5 h-5 text-[#0B0F19] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="w-5 h-5 text-[#169F94] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2.25c-.3 0-.58.15-.74.4l-5 7.5a.89.89 0 0 0 .74 1.35h1.22l-3.48 4.64a.89.89 0 0 0 .71 1.43h1.76l-3.95 5.27a.89.89 0 0 0 .71 1.43H11v2a1 1 0 0 0 2 0v-2h6.03a.89.89 0 0 0 .71-1.43l-3.95-5.27h1.76a.89.89 0 0 0 .71-1.43L14.78 11.5H16a.89.89 0 0 0 .74-1.35l-5-7.5a.89.89 0 0 0-.74-.4z"/>
           </svg>
           <span>Serving Clients Across the Pacific Northwest</span>
@@ -82,7 +82,10 @@ const {
       <ul class="space-y-3 text-sm">
         <li class="flex items-center gap-2">
           <span class="font-medium text-slate-700">Email:</span>
-          <a href={`mailto:${email}`} class="text-slate-600 hover:text-black transition-colors">
+          <a
+            href={`mailto:${email}`}
+            class="font-semibold text-[#0B0F19] underline decoration-slate-400 underline-offset-4 hover:text-black hover:decoration-black transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+          >
             {email}
           </a>
         </li>

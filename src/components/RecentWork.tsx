@@ -29,7 +29,7 @@ const defaultWorks: WorkItem[] = [
     expectations: [
       'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT, Gemini & Siri',
       'Streamlined mobile-first booking flow driving more patient consultation inquiries',
-      'Optimized custom site with 98/100 performance and 100/100 SEO scores',
+      'Optimized custom site with 98/100 performance, 100/100 SEO, and 3/3 Agentic Browsing scores on Lighthouse',
     ],
     images: [
       {

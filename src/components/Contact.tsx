@@ -114,7 +114,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   autoComplete="name"
                   disabled={status === 'submitting'}
                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
-                  placeholder="e.g. Anita Site"
+                  placeholder="Your full name"
                 />
               </div>
 
@@ -130,7 +130,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   autoComplete="email"
                   disabled={status === 'submitting'}
                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
-                  placeholder="anita@example.com"
+                  placeholder="you@company.com"
                 />
               </div>
 
@@ -145,7 +145,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   autoComplete="tel"
                   disabled={status === 'submitting'}
                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="(555) 123-4567"
                 />
               </div>
 
@@ -160,7 +160,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   autoComplete="url"
                   disabled={status === 'submitting'}
                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm disabled:opacity-60"
-                  placeholder="https://example.com"
+                  placeholder="https://yourbusiness.com"
                 />
               </div>
               
@@ -175,7 +175,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
                   required
                   disabled={status === 'submitting'}
                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-black focus:border-transparent transition-all text-slate-900 placeholder:text-slate-500 text-sm resize-none disabled:opacity-60"
-                  placeholder="Tell us about your business or current website..."
+                  placeholder="Tell us about your business, goals, or current website..."
                 ></textarea>
               </div>
             </div>
