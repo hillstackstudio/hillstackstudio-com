@@ -46,8 +46,8 @@ const defaultServices: Required<Pick<ServiceItem, 'name' | 'description' | 'tag'
 /* 1. AEO / SEO Website Audit — Search & AI Discovery Tree Graphic */
 const AuditGraphic: React.FC = () => (
   <div className="relative w-full h-full flex items-center justify-center pt-10 pb-3 px-4 select-none">
-    <div className="absolute top-3 right-3.5 inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-semibold tracking-wide text-slate-300">
-      <span>AEO + SEO Optimized</span>
+    <div className="absolute top-3 left-1/2 -translate-x-1/2 inline-flex items-center whitespace-nowrap text-[10px] font-semibold tracking-wide text-slate-300 underline underline-offset-4">
+      <span>Architecture Optimized</span>
     </div>
 
     <svg
@@ -69,7 +69,7 @@ const AuditGraphic: React.FC = () => (
       {/* Root Node Glow */}
       <circle cx="140" cy="36" r="22" fill="#169F94" fillOpacity="0.14" className="animate-pulse-soft" />
       <circle cx="140" cy="36" r="13" fill="#169F94" />
-      <circle cx="140" cy="36" r="5" fill="#0B0F19" />
+      <circle cx="140" cy="36" r="5" fill="#FFFFFF" />
       <text
         x="140"
         y="12"
@@ -106,7 +106,7 @@ const AuditGraphic: React.FC = () => (
       ].map((leaf) => (
         <g key={leaf.label}>
           <circle cx={leaf.x} cy="156" r="6.5" fill="#169F94" />
-          <circle cx={leaf.x} cy="156" r="2.5" fill="#ECFDF5" />
+          <circle cx={leaf.x} cy="156" r="2.5" fill="#0B0F19" />
           <text
             x={leaf.x}
             y="179"
@@ -208,12 +208,12 @@ const DevelopmentGraphic: React.FC = () => (
       <div className="flex-1 p-4 font-mono text-[11px] leading-[1.65] flex flex-col justify-center space-y-1.5">
         <div>
           <span className="text-[#169F94] font-semibold">$</span>{' '}
-          <span className="text-slate-200">astro build --optimize</span>
+          <span className="text-slate-200">astro build --custom-site</span>
         </div>
         <div className="text-slate-500">Compiling custom bundle...</div>
         <div>
           <span className="text-[#169F94] font-semibold">$</span>{' '}
-          <span className="text-slate-200">audit --lighthouse</span>
+          <span className="text-slate-200">audit --aeo, seo, performance</span>
         </div>
         <div className="text-emerald-400">Performance: 98/100 • SEO: 100</div>
         <div>
@@ -221,7 +221,7 @@ const DevelopmentGraphic: React.FC = () => (
           <span className="text-slate-200">deploy --production</span>
         </div>
         <div className="flex items-center text-emerald-400">
-          <span>Live at yourbusiness.com</span>
+          <span>Site live at: yourbusiness.com</span>
           <span
             className="inline-block w-2 h-3.5 ml-1 bg-[#169F94] animate-cursor-blink"
             aria-hidden="true"
