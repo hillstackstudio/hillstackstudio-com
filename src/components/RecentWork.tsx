@@ -34,13 +34,28 @@ const defaultWorks: WorkItem[] = [
     images: [
       {
         src: '/images/recent-work/live-right-chiro-desktop.webp',
-        alt: 'Live Right Chiropractic desktop landing page',
+        alt: 'Live Right Chiropractic desktop landing page hero section',
         variant: 'desktop',
       },
       {
-        src: '/images/recent-work/live-right-chiro-mobile.webp',
-        alt: 'Live Right Chiropractic mobile website view',
-        variant: 'mobile',
+        src: '/images/recent-work/live-right-chiro-about.webp',
+        alt: 'Live Right Chiropractic About Dr. Calvin Smolich and ICPA certifications section',
+        variant: 'desktop',
+      },
+      {
+        src: '/images/recent-work/live-right-chiro-services.webp',
+        alt: 'Live Right Chiropractic Conditions We Treat interactive services section',
+        variant: 'desktop',
+      },
+      {
+        src: '/images/recent-work/live-right-chiro-faq.webp',
+        alt: 'Live Right Chiropractic Frequently Asked Questions section',
+        variant: 'desktop',
+      },
+      {
+        src: '/images/recent-work/live-right-chiro-location.webp',
+        alt: 'Live Right Chiropractic Hours, Location, and interactive map section',
+        variant: 'desktop',
       },
     ],
   },
