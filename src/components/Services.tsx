@@ -14,28 +14,28 @@ interface ServicesProps {
 
 const defaultServices: Required<Pick<ServiceItem, 'name' | 'description' | 'tag' | 'href'>>[] = [
   {
-    tag: '01 / Audit',
+    tag: 'Audit',
     name: 'AEO / SEO Website Audit',
     description:
       'An in-depth look at why local customers might be missing your business online. We uncover why search engines and AI assistants are skipping over your website.',
     href: '/#contact',
   },
   {
-    tag: '02 / Design',
+    tag: 'Design',
     name: 'Custom Website Redesign',
     description:
       'Using your old website as a starting point, we design original layouts tailored to your brand. These are Mobile-first designs crafted for clarity and customer conversion.',
     href: '/#contact',
   },
   {
-    tag: '03 / Development',
+    tag: 'Development',
     name: 'Web Development',
     description:
       'Using information found during our audit, we build your custom website on a modern foundation that makes it easy for search engines and your local customers to find you and book your services.',
     href: '/#contact',
   },
   {
-    tag: '04 / Partnership',
+    tag: 'Partnership',
     name: 'Local Partner Program',
     description:
       "Launching your new site is just the starting point. To ensure your website never goes out of date again, you'll gain a dedicated team that works to keep your business profiles sync'd and your website discoverable, fully optimized & updated without you ever having to lift a finger.",
@@ -485,7 +485,15 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                       'radial-gradient(circle at top right, rgba(22, 159, 148, 0.12) 0%, rgba(22, 159, 148, 0.03) 45%, transparent 72%), #FFFFFF',
                   }}
                 >
-                  <div>
+                  {/* Background Shadow Number */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute bottom-2 right-4 z-0 font-heading text-[7.5rem] sm:text-[9rem] font-extrabold leading-[0.85] tracking-tighter text-[#0B0F19]/[0.09]"
+                  >
+                    {index + 1}
+                  </span>
+
+                  <div className="relative z-10">
                     {/* Eyebrow Tag */}
                     <div className="flex items-center gap-2 mb-2.5">
                       {isPartnerCard && (

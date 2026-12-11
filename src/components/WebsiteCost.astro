@@ -48,7 +48,7 @@ const costRows = [
   {
     type: "Custom functionality website",
     cost: "$8,000 – $20,000+",
-    bestFor: "Portals, integrations, advanced workflows",
+    bestFor: "Login portals, dashboards, advanced workflows",
     mobileWidth: "100%",
     desktopWidth: "100%",
     barClass: "bg-[#F1F5F8] border-slate-200/90",
@@ -57,7 +57,7 @@ const costRows = [
 ];
 ---
 
-<section id="website-cost" class="py-20 md:py-28 section-divider-b bg-white">
+<section id="website-cost" class="py-20 md:py-28 section-divider-b bg-white overflow-x-clip">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-14 sm:mb-16 max-w-3xl mx-auto">
       <h2 class="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">
@@ -87,7 +87,7 @@ const costRows = [
           <>
             <div class="cost-row relative">
             <div
-              class={`cost-bar group relative flex items-center gap-3.5 sm:gap-5 rounded-full border py-3 pl-3 pr-5 sm:py-3.5 sm:pl-3.5 sm:pr-7 shadow-[0_2px_10px_rgba(11,15,25,0.03)] hover:shadow-[0_8px_22px_rgba(11,15,25,0.07)] transition-all duration-300 ${row.barClass}`}
+              class={`cost-bar group flex items-center gap-3.5 sm:gap-5 rounded-full border py-3 pl-3 pr-5 sm:py-3.5 sm:pl-3.5 sm:pr-7 shadow-[0_2px_10px_rgba(11,15,25,0.03)] hover:shadow-[0_8px_22px_rgba(11,15,25,0.07)] transition-all duration-300 ${row.barClass}`}
               style={`--bar-w-mobile: ${row.mobileWidth}; --bar-w-desktop: ${row.desktopWidth};`}
             >
               {/* Circular Icon Badge */}
@@ -140,7 +140,7 @@ const costRows = [
                     {row.cost}
                   </span>
 
-                  <div class="cost-tooltip-wrap relative inline-flex items-center">
+                  <div class="cost-tooltip-wrap sm:relative inline-flex items-center">
                     <button
                       type="button"
                       class="cost-tooltip-trigger inline-flex items-center justify-center w-5 h-5 sm:w-[22px] sm:h-[22px] rounded-full border-[1.5px] border-[#0F766E]/70 text-[#0F766E] hover:bg-[#169F94] hover:border-[#169F94] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2 transition-colors cursor-pointer"
@@ -154,11 +154,7 @@ const costRows = [
                     <div
                       id={`cost-tooltip-${index}`}
                       role="tooltip"
-                      class={`cost-tooltip pointer-events-none opacity-0 translate-y-1.5 absolute bottom-full mb-2.5 w-56 sm:w-64 rounded-2xl bg-[#0B0F19] text-white p-3.5 shadow-[0_14px_34px_rgba(11,15,25,0.28)] border border-white/10 z-30 transition-all duration-200 ${
-                        row.icon === "hillstack"
-                          ? "left-[-76px] sm:left-1/2 sm:-translate-x-1/2"
-                          : "right-[-12px] sm:right-auto sm:left-1/2 sm:-translate-x-1/2"
-                      }`}
+                      class="cost-tooltip pointer-events-none opacity-0 absolute bottom-full right-0 sm:right-auto sm:left-1/2 mb-2 sm:mb-2.5 w-56 max-w-full sm:w-64 rounded-2xl bg-[#0B0F19] text-white p-3.5 shadow-[0_14px_34px_rgba(11,15,25,0.28)] border border-white/10 z-30 transition-all duration-200"
                     >
                       <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#2DD4BF] mb-1">
                         Best for
@@ -167,11 +163,7 @@ const costRows = [
                         {row.bestFor}
                       </span>
                       <span
-                        class={`absolute top-full -mt-1.5 w-3 h-3 rotate-45 bg-[#0B0F19] border-r border-b border-white/10 ${
-                          row.icon === "hillstack"
-                            ? "left-[80px] sm:left-1/2 sm:-translate-x-1/2"
-                            : "right-[18px] sm:right-auto sm:left-1/2 sm:-translate-x-1/2"
-                        }`}
+                        class="cost-tooltip-arrow absolute top-full sm:left-1/2 -mt-1.5 w-3 h-3 bg-[#0B0F19] border-r border-b border-white/10"
                         aria-hidden="true"
                       />
                     </div>
@@ -201,6 +193,14 @@ const costRows = [
     }
   }
 
+  .cost-tooltip {
+    transform: translateY(6px);
+  }
+
+  .cost-tooltip-arrow {
+    transform: translateX(-50%) rotate(45deg);
+  }
+
   .cost-tooltip-wrap:hover .cost-tooltip,
   .cost-tooltip-wrap:focus-within .cost-tooltip,
   .cost-tooltip-wrap[data-open='true'] .cost-tooltip {
@@ -210,6 +210,10 @@ const costRows = [
   }
 
   @media (min-width: 640px) {
+    .cost-tooltip {
+      transform: translate(-50%, 6px);
+    }
+
     .cost-tooltip-wrap:hover .cost-tooltip,
     .cost-tooltip-wrap:focus-within .cost-tooltip,
     .cost-tooltip-wrap[data-open='true'] .cost-tooltip {
@@ -235,6 +239,24 @@ const costRows = [
     const wraps = Array.from(document.querySelectorAll<HTMLElement>('.cost-tooltip-wrap'));
     if (!wraps.length) return;
 
+    const positionTooltip = (wrap: HTMLElement) => {
+      const btn = wrap.querySelector<HTMLButtonElement>('.cost-tooltip-trigger');
+      const tip = wrap.querySelector<HTMLElement>('.cost-tooltip');
+      const arrow = wrap.querySelector<HTMLElement>('.cost-tooltip-arrow');
+      if (!btn || !tip || !arrow) return;
+
+      if (window.innerWidth >= 640) {
+        arrow.style.left = '';
+        return;
+      }
+
+      const btnRect = btn.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const btnCenter = btnRect.left + btnRect.width / 2;
+      const arrowLeft = Math.min(tipRect.width - 18, Math.max(18, btnCenter - tipRect.left));
+      arrow.style.left = `${arrowLeft.toFixed(1)}px`;
+    };
+
     const closeAll = (except?: HTMLElement) => {
       wraps.forEach((wrap) => {
         if (wrap === except) return;
@@ -248,15 +270,22 @@ const costRows = [
       const btn = wrap.querySelector<HTMLButtonElement>('.cost-tooltip-trigger');
       if (!btn) return;
 
+      positionTooltip(wrap);
+
+      wrap.addEventListener('mouseenter', () => positionTooltip(wrap));
+      btn.addEventListener('focus', () => positionTooltip(wrap));
+
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = wrap.getAttribute('data-open') === 'true';
         closeAll(isOpen ? undefined : wrap);
+        if (!isOpen) positionTooltip(wrap);
         wrap.setAttribute('data-open', isOpen ? 'false' : 'true');
         btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
       });
     });
 
+    window.addEventListener('resize', () => wraps.forEach(positionTooltip), { passive: true });
     document.addEventListener('click', () => closeAll());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAll();
