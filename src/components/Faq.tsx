@@ -74,7 +74,7 @@ const Faq: React.FC<FaqProps> = ({
   };
 
   return (
-    <section id="faq" className="py-20 md:py-28 border-b border-slate-200/80 bg-white">
+    <section id="faq" className="py-20 md:py-28 section-divider-b bg-white">
       {/* FAQ Schema Markup for Search Engines and AI Crawlers */}
       <script
         type="application/ld+json"

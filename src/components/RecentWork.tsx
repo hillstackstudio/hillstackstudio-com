@@ -274,7 +274,7 @@ const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
   return (
     <section
       id="recent-work"
-      className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 border-b border-slate-200/80 relative overflow-hidden bg-white"
+      className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative overflow-hidden bg-white"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header matching site design system */}

@@ -3,6 +3,24 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --page-frame-inset: 0.5rem;
+    --page-frame-max-width: 80rem;
+    --page-frame-line-color: rgba(71, 85, 105, 0.18);
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --page-frame-inset: 0.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --page-frame-inset: 1rem;
+    }
+  }
+
   html {
     min-height: 100%;
     background-color: #E3E9EF;
@@ -40,6 +58,57 @@
 }
 
 @layer components {
+  .page-frame-rails {
+    padding-left: var(--page-frame-inset);
+    padding-right: var(--page-frame-inset);
+  }
+
+  .page-frame-rails__inner {
+    max-width: var(--page-frame-max-width);
+  }
+
+  .page-frame-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--page-frame-line-color);
+  }
+
+  .page-frame-rail--left {
+    left: 0;
+  }
+
+  .page-frame-rail--right {
+    right: 0;
+  }
+
+  .section-divider-b,
+  .section-divider-t {
+    position: relative;
+  }
+
+  .section-divider-b::after,
+  .section-divider-t::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(min(100% - var(--page-frame-inset) * 2, var(--page-frame-max-width)) - 2px);
+    height: 1px;
+    background-color: var(--page-frame-line-color);
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .section-divider-b::after {
+    bottom: 0;
+  }
+
+  .section-divider-t::before {
+    top: 0;
+  }
+
   .hand-drawn-wrapper {
     position: relative;
     display: inline-block;

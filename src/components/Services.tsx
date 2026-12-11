@@ -392,7 +392,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
   };
 
   return (
-    <section id="services" className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 border-b border-slate-200/80 relative">
+    <section id="services" className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">

@@ -16,7 +16,7 @@ const {
 } = Astro.props;
 ---
 
-<footer class="w-full text-slate-600 py-16 border-t border-slate-200/80">
+<footer class="w-full text-slate-600 py-16 section-divider-t">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
     <!-- Brand Info & Regional Presence -->
     <div class="md:col-span-2">
@@ -50,7 +50,7 @@ const {
       </div>
 
       <!-- Regional Presence (Desktop: inside Column 1) -->
-      <div class="hidden md:block mt-6 pt-5 border-t border-slate-200/60 max-w-lg">
+      <div class="hidden md:block mt-8 max-w-lg">
         <h2 class="footer-heading text-[#0B0F19] text-xs font-bold uppercase tracking-wider mb-2.5">Regional Presence</h2>
         <ul class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-slate-600">
           {regionalKeywords
@@ -96,7 +96,7 @@ const {
       </ul>
 
       <!-- Regional Presence (Mobile: under Contact Info) -->
-      <div class="block md:hidden mt-8 pt-6 border-t border-slate-200/60">
+      <div class="block md:hidden mt-8">
         <h2 class="footer-heading text-[#0B0F19] text-xs font-bold uppercase tracking-wider mb-2.5">Regional Presence</h2>
         <ul class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-slate-600">
           {regionalKeywords
@@ -112,7 +112,7 @@ const {
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 sm:mt-16 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
     <div class="flex items-center justify-center md:justify-start md:flex-1 w-full md:w-auto">
       <a
         href="/accessibility"

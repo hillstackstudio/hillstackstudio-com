@@ -17,7 +17,7 @@ const Hero: React.FC<HeroProps> = ({
   regionalKeywords: _regionalKeywords = ["Seattle", "Bellevue", "Tacoma", "King County", "Pierce County", "Pacific Northwest"]
 }) => {
   return (
-    <section className="relative overflow-hidden -mt-20 pt-28 pb-16 sm:pt-36 md:pt-44 md:pb-20 border-b border-slate-200/70">
+    <section className="relative overflow-hidden -mt-20 pt-28 pb-16 sm:pt-36 md:pt-44 md:pb-20 section-divider-b">
       {/* Hero Background Image */}
       <div className="absolute inset-0 pointer-events-none -z-0 overflow-hidden" aria-hidden="true">
         <img 
