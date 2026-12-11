@@ -1,14 +1,21 @@
 ---
-const mainPackageFeaturesCol1 = [
-  "Comprehensive audit of your site's structure to identify the technical issues that have kept you hidden from local search results",
-  "Our custom built architecture makes it easier for search engines and local customers to find you and book your services.",
-  "Designed mobile-first and engineered to look and function great on any smartphone where over 70% of local searches happen.",
-];
-
-const mainPackageFeaturesCol2 = [
-  "Dedicated project manager who gets to know you and your business, to serve as the point of contact for any change requests or updates to your website.",
-  "Dedicated engineer keeping your structured data and web assets synced so your website and digital presence will never fall behind.",
-  "24/7 monitoring so your business always remains online and reachable whenever local customers are looking for your services.",
+const featureSections = [
+  {
+    title: "Local Partner Program",
+    features: [
+      "Dedicated project manager who gets to know you and your business, to serve as the point of contact for any change requests or updates to your website.",
+      "Dedicated engineer keeping your structured data and web assets synced so your website and digital presence will never fall behind.",
+      "24/7 monitoring so your business always remains online and reachable whenever local customers are looking for your services.",
+    ],
+  },
+  {
+    title: "Custom Website",
+    features: [
+      "Comprehensive audit of your site's structure to identify the technical issues that have kept you hidden from local search results",
+      "Our custom built architecture makes it easier for search engines and local customers to find you and book your services.",
+      "Designed mobile-first and engineered to look and function great on any smartphone where over 70% of local searches happen.",
+    ],
+  },
 ];
 ---
 
@@ -25,7 +32,7 @@ const mainPackageFeaturesCol2 = [
     </div>
 
     {/* Centered Custom Website Package Card with Recommended Border & Banner */}
-    <div class="max-w-4xl mx-auto relative pt-1">
+    <div class="max-w-xl mx-auto relative pt-1">
       {/* Top-Center Recommended Banner Pill */}
       <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20">
         <span class="recommended-shine inline-flex items-center px-6 py-1.5 rounded-full bg-gradient-to-b from-[#EFE0A8] via-[#E5CE7B] to-[#D4B95E] text-[#0B0F19] text-xs font-extrabold uppercase tracking-[0.14em] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_3px_10px_rgba(212,185,94,0.28)] whitespace-nowrap">
@@ -34,7 +41,7 @@ const mainPackageFeaturesCol2 = [
       </div>
 
       <div
-        class="relative bg-white rounded-3xl p-6 sm:p-10 md:p-12 pt-9 sm:pt-12 border-2 border-[#E2CA76] shadow-[0_18px_45px_-12px_rgba(226,202,118,0.24),0_10px_25px_-5px_rgba(11,15,25,0.06)] overflow-hidden flex flex-col justify-between"
+        class="relative bg-white rounded-3xl p-6 sm:p-10 pt-9 sm:pt-11 border-2 border-[#E2CA76] shadow-[0_18px_45px_-12px_rgba(226,202,118,0.24),0_10px_25px_-5px_rgba(11,15,25,0.06)] overflow-hidden flex flex-col justify-between"
         style="background: radial-gradient(circle at top right, rgba(22, 159, 148, 0.16) 0%, rgba(22, 159, 148, 0.04) 45%, transparent 70%), #FFFFFF;"
       >
       {/* Logo green ambient corner highlight */}
@@ -43,91 +50,186 @@ const mainPackageFeaturesCol2 = [
         aria-hidden="true"
       />
 
+      {/* Subtle H-logo background watermark / shadow layer */}
+      <svg
+        viewBox="55 105 224 108"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute top-14 right-3 sm:top-8 sm:-right-10 w-40 sm:w-80 h-auto opacity-[0.075] drop-shadow-[0_12px_24px_rgba(11,15,25,0.12)]"
+      >
+        <path
+          d="M0 0 C8.25 0 16.5 0 25 0 C25 10.23 25 20.46 25 31 C36.88 31 48.76 31 61 31 C61 20.77 61 10.54 61 0 C69.25 0 77.5 0 86 0 C86 32.34 86 64.68 86 98 C77.75 98 69.5 98 61 98 C61 85.79 61 73.58 61 61 C49.12 61 37.24 61 25 61 C25 73.21 25 85.42 25 98 C16.75 98 8.5 98 0 98 C0 65.66 0 33.32 0 0 Z"
+          fill="#169F94"
+          transform="translate(60,110)"
+        />
+        <path
+          d="M0 0 C0.96 -0.01 1.92 -0.01 2.9 -0.02 C6.07 -0.04 9.23 -0.02 12.39 0 C14.59 0 16.79 -0 18.99 -0.01 C23.6 -0.01 28.21 0.01 32.82 0.03 C38.73 0.07 44.64 0.06 50.55 0.04 C55.09 0.03 59.63 0.04 64.18 0.06 C66.36 0.06 68.54 0.06 70.71 0.06 C73.76 0.05 76.8 0.07 79.85 0.1 C80.75 0.09 81.65 0.08 82.57 0.08 C86.72 0.14 88.89 0.3 92.48 2.53 C94.7 4.93 95.08 5.9 94.99 9.13 C94.81 12.37 94.57 13.43 92.61 16.13 C88.13 19.21 83.58 18.79 78.35 18.81 C76.96 18.82 76.96 18.82 75.54 18.83 C72.46 18.85 69.38 18.86 66.31 18.87 C65.26 18.87 64.21 18.88 63.12 18.88 C57.57 18.9 52.01 18.92 46.46 18.93 C40.71 18.94 34.97 18.97 29.23 19.01 C24.82 19.04 20.4 19.05 15.99 19.05 C13.87 19.05 11.76 19.07 9.64 19.08 C6.68 19.11 3.72 19.11 0.76 19.1 C-0.56 19.12 -0.56 19.12 -1.9 19.14 C-5.99 19.1 -8.05 18.96 -11.6 16.73 C-14.15 14.02 -14.53 13.07 -14.95 9.32 C-14.58 5.63 -14.58 5.63 -12.65 2.94 C-8.39 -0.26 -5.2 -0.07 0 0 Z"
+          fill="#16A095"
+          transform="translate(178.576171875,117.368896484375)"
+        />
+        <path
+          d="M0 0 C1.53 0 3.06 -0 4.59 -0 C7.79 -0 10.99 0.02 14.2 0.05 C18.3 0.1 22.4 0.1 26.5 0.09 C29.66 0.08 32.82 0.09 35.97 0.11 C37.49 0.12 39 0.12 40.51 0.12 C42.62 0.12 44.74 0.14 46.85 0.18 C48.05 0.19 49.25 0.2 50.49 0.21 C54.15 0.83 55.32 1.83 57.56 4.73 C58.34 6.91 58.34 6.91 58.62 9.16 C58.74 9.91 58.85 10.65 58.97 11.41 C58.33 15.04 56.35 16.42 53.56 18.73 C50.42 19.36 50.42 19.36 46.84 19.37 C46.19 19.38 45.54 19.39 44.86 19.4 C42.71 19.42 40.56 19.41 38.41 19.39 C36.9 19.39 35.4 19.4 33.9 19.41 C30.75 19.41 27.6 19.4 24.46 19.38 C20.44 19.35 16.41 19.37 12.39 19.4 C9.29 19.41 6.18 19.41 3.08 19.4 C1.6 19.39 0.12 19.4 -1.37 19.41 C-14.38 19.49 -14.38 19.49 -18.35 16.4 C-20.44 13.73 -20.44 13.73 -21.13 10.29 C-20.47 6.9 -19.79 4.59 -17.48 1.99 C-12.53 -1.07 -5.66 -0.08 0 0 Z"
+          fill="#0E6962"
+          transform="translate(184.44140625,149.2734375)"
+        />
+        <path
+          d="M0 0 C0.74 -0.01 1.48 -0.01 2.24 -0.02 C3.8 -0.03 5.36 -0.03 6.93 -0.04 C9.31 -0.05 11.68 -0.08 14.06 -0.11 C15.58 -0.12 17.1 -0.12 18.62 -0.12 C19.33 -0.14 20.04 -0.15 20.77 -0.16 C25.43 -0.14 28.62 0.73 32.58 3.2 C33.72 5.49 33.84 7.03 33.95 9.58 C34 10.35 34.05 11.12 34.1 11.91 C33.3 15.43 31.59 16.3 28.58 18.2 C25.7 18.79 22.88 18.79 19.95 18.77 C19.13 18.78 18.3 18.78 17.45 18.79 C15.72 18.8 13.98 18.79 12.24 18.78 C9.59 18.77 6.94 18.8 4.28 18.84 C2.59 18.84 0.9 18.84 -0.8 18.83 C-1.98 18.85 -1.98 18.85 -3.19 18.87 C-7.38 18.8 -8.99 18.54 -12.42 15.88 C-14.42 13.2 -14.42 13.2 -15.05 9.7 C-14.27 5.36 -12.8 3.94 -9.42 1.2 C-6.41 -0.3 -3.3 0.02 0 0 Z"
+          fill="#073734"
+          transform="translate(178.421875,181.796875)"
+        />
+      </svg>
+
       <div class="relative z-10">
         {/* Header Tag */}
-        <span class="text-sm sm:text-sm font-bold uppercase tracking-wider text-[#0F766E] block mb-4 text-center sm:text-left">
+        <span class="text-sm font-bold uppercase tracking-wider text-[#0F766E] block mb-6 text-left">
           Digital Refresh Package
         </span>
 
-        {/* Pricing Header Area - Centered '+' between prices on mobile & desktop */}
-        <div class="flex items-start justify-center gap-2 sm:gap-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center mb-8">
-          <div class="flex flex-col items-start text-left flex-1 sm:flex-initial max-w-[155px] sm:max-w-none">
-            <div class="flex items-baseline gap-1 sm:gap-2">
-              <span class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B0F19] tracking-tight leading-none">
-                $599
-              </span>
-              <span class="text-xs sm:text-base font-normal text-slate-500 tracking-normal whitespace-nowrap">
-                one-time setup
-              </span>
-            </div>
-            <span class="text-xs sm:text-base lg:text-lg text-slate-600 font-semibold mt-1.5 sm:mt-2 leading-tight">
+        {/* Stacked Pricing Header Area */}
+        <div class="flex flex-col items-start text-left gap-5 mb-8">
+          <div class="flex flex-col items-start">
+            <span class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500 mb-1.5">
               Custom Website
             </span>
-          </div>
-
-          <div class="flex items-center justify-center px-1 sm:px-4 pt-1 sm:pt-0 shrink-0">
-            <span class="text-2xl sm:text-3xl font-light text-slate-400 leading-none">
-              +
-            </span>
-          </div>
-
-          <div class="flex flex-col items-center sm:items-end text-center sm:text-right flex-1 sm:flex-initial max-w-[155px] sm:max-w-none">
-            <div class="flex items-baseline gap-1 sm:gap-2">
-              <span class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B0F19] tracking-tight leading-none">
-                $199
+            <div class="flex items-baseline gap-2">
+              <span class="text-5xl sm:text-6xl font-extrabold text-[#0B0F19] tracking-tight leading-none">
+                $599
               </span>
-              <span class="text-xs sm:text-base font-normal text-slate-500 tracking-normal whitespace-nowrap">
-                per month
+              <span class="text-sm sm:text-base font-medium text-slate-500 tracking-normal">
+                one-time
               </span>
             </div>
-            <span class="text-xs sm:text-base lg:text-lg text-slate-600 font-semibold mt-1.5 sm:mt-2 leading-tight">
+          </div>
+
+          <div class="flex flex-col items-start">
+            <span class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500 mb-1.5">
               Local Partner Program
             </span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl sm:text-4xl font-extrabold text-[#0B0F19] tracking-tight leading-none">
+                $199
+              </span>
+              <span class="text-lg sm:text-xl font-semibold text-slate-500 tracking-normal">
+                /mo
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Horizontal Divider */}
         <div class="border-t border-slate-200/80 my-8"></div>
 
-        {/* 2-Column Checkmark Features with Middle Separator Line */}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-6 sm:gap-y-0 sm:divide-x divide-slate-200/80 mb-10">
-          <ul class="space-y-3.5 sm:pr-8">
-            {mainPackageFeaturesCol1.map((feature) => (
-              <li class="flex items-start gap-2.5 text-slate-700 text-sm sm:text-[0.9375rem] leading-relaxed">
-                <svg
-                  class="w-4 h-4 text-[#169F94] shrink-0 mt-1 stroke-[2.5]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
+        {/* Swipeable & Arrow-Navigated Feature Carousel */}
+        <div
+          class="mb-10"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Package details"
+          data-pricing-carousel
+        >
+          {/* Carousel Header: Active Section Title + Prev/Next Arrows */}
+          <div class="flex items-center justify-between gap-4 mb-5">
+            <span
+              class="text-xs font-bold uppercase tracking-[0.12em] text-[#0F766E]"
+              data-carousel-title
+            >
+              {featureSections[0].title}
+            </span>
 
-          <ul class="space-y-3.5 sm:pl-8">
-            {mainPackageFeaturesCol2.map((feature) => (
-              <li class="flex items-start gap-2.5 text-slate-700 text-sm sm:text-[0.9375rem] leading-relaxed">
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-carousel-prev
+                aria-label="Previous section"
+                disabled
+                class="w-9 h-9 rounded-full border border-slate-300 bg-white text-[#0B0F19] inline-flex items-center justify-center transition-all duration-150 hover:border-[#0B0F19] hover:bg-slate-50 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:border-slate-300 disabled:hover:bg-white cursor-pointer"
+              >
                 <svg
-                  class="w-4 h-4 text-[#169F94] shrink-0 mt-1 stroke-[2.5]"
+                  class="w-4 h-4"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
+                  stroke-width="2.25"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <polyline points="20 6 9 17 4 12" />
+                  <polyline points="15 18 9 12 15 6" />
                 </svg>
-                <span>{feature}</span>
-              </li>
+              </button>
+              <button
+                type="button"
+                data-carousel-next
+                aria-label="Next section"
+                class="w-9 h-9 rounded-full border border-slate-300 bg-white text-[#0B0F19] inline-flex items-center justify-center transition-all duration-150 hover:border-[#0B0F19] hover:bg-slate-50 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:border-slate-300 disabled:hover:bg-white cursor-pointer"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Horizontal Scroll-Snap Track (Native Swipe on Mobile + Smooth Scroll via Arrows) */}
+          <div
+            class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
+            data-carousel-track
+            tabindex="0"
+          >
+            {featureSections.map((section, index) => (
+              <div
+                class="w-full shrink-0 snap-start"
+                data-carousel-slide={index}
+                data-slide-title={section.title}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${index + 1} of ${featureSections.length}: ${section.title}`}
+              >
+                <ul class="space-y-3.5">
+                  {section.features.map((feature) => (
+                    <li class="flex items-start gap-2.5 text-slate-700 text-sm sm:text-[0.9375rem] leading-relaxed">
+                      <svg
+                        class="w-4 h-4 text-[#169F94] shrink-0 mt-1 stroke-[2.5]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
+
+          {/* Slide Indicator Dots */}
+          <div class="flex items-center justify-center gap-2 mt-6">
+            {featureSections.map((section, index) => (
+              <button
+                type="button"
+                data-carousel-dot={index}
+                aria-label={`Show ${section.title}`}
+                aria-current={index === 0 ? "true" : "false"}
+                class={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                  index === 0 ? "w-6 bg-[#169F94]" : "w-2 bg-slate-300 hover:bg-slate-400"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -153,3 +255,115 @@ const mainPackageFeaturesCol2 = [
     </div>
   </div>
 </section>
+
+<style>
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-pricing-carousel]").forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>("[data-carousel-track]");
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>("[data-carousel-slide]"));
+    const prevBtn = carousel.querySelector<HTMLButtonElement>("[data-carousel-prev]");
+    const nextBtn = carousel.querySelector<HTMLButtonElement>("[data-carousel-next]");
+    const titleEl = carousel.querySelector<HTMLElement>("[data-carousel-title]");
+    const dots = Array.from(carousel.querySelectorAll<HTMLButtonElement>("[data-carousel-dot]"));
+
+    if (!track || slides.length === 0) return;
+
+    let activeIndex = 0;
+    let scrollTarget: number | null = null;
+    let scrollTargetTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const updateUI = (index: number) => {
+      activeIndex = Math.max(0, Math.min(index, slides.length - 1));
+      if (titleEl) {
+        titleEl.textContent = slides[activeIndex]?.dataset.slideTitle ?? "";
+      }
+      if (prevBtn) prevBtn.disabled = activeIndex === 0;
+      if (nextBtn) nextBtn.disabled = activeIndex === slides.length - 1;
+
+      dots.forEach((dot, i) => {
+        const isActive = i === activeIndex;
+        dot.setAttribute("aria-current", isActive ? "true" : "false");
+        dot.classList.toggle("w-6", isActive);
+        dot.classList.toggle("bg-[#169F94]", isActive);
+        dot.classList.toggle("w-2", !isActive);
+        dot.classList.toggle("bg-slate-300", !isActive);
+        dot.classList.toggle("hover:bg-slate-400", !isActive);
+      });
+    };
+
+    const clearScrollTarget = () => {
+      scrollTarget = null;
+      if (scrollTargetTimer !== null) {
+        clearTimeout(scrollTargetTimer);
+        scrollTargetTimer = null;
+      }
+    };
+
+    const goToSlide = (index: number) => {
+      const targetIndex = Math.max(0, Math.min(index, slides.length - 1));
+      const slideWidth = track.clientWidth;
+      scrollTarget = targetIndex;
+      if (scrollTargetTimer !== null) clearTimeout(scrollTargetTimer);
+      scrollTargetTimer = setTimeout(clearScrollTarget, 600);
+      track.scrollTo({ left: targetIndex * slideWidth, behavior: "smooth" });
+      updateUI(targetIndex);
+    };
+
+    prevBtn?.addEventListener("click", () => goToSlide(activeIndex - 1));
+    nextBtn?.addEventListener("click", () => goToSlide(activeIndex + 1));
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", () => goToSlide(i));
+    });
+
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goToSlide(activeIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goToSlide(activeIndex + 1);
+      }
+    });
+
+    track.addEventListener("scrollend", clearScrollTarget);
+
+    let rafId: number | null = null;
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          const slideWidth = track.clientWidth || 1;
+          if (scrollTarget !== null) {
+            if (Math.abs(track.scrollLeft - scrollTarget * slideWidth) < 2) {
+              clearScrollTarget();
+            }
+            rafId = null;
+            return;
+          }
+          const index = Math.round(track.scrollLeft / slideWidth);
+          if (index !== activeIndex) updateUI(index);
+          rafId = null;
+        });
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", () => {
+      clearScrollTarget();
+      track.scrollTo({ left: activeIndex * track.clientWidth, behavior: "auto" });
+    });
+
+    updateUI(0);
+  });
+</script>
