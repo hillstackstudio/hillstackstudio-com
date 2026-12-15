@@ -15,8 +15,19 @@ const hillstackItems = [
 ---
 
 <section id="advantage" class="relative section-divider-b">
+  {/* Reverse Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+  <div
+    class="page-frame-rails pointer-events-none absolute inset-0 z-0"
+    aria-hidden="true"
+  >
+    <div
+      class="page-frame-rails__inner mx-auto h-full w-full"
+      style="background: linear-gradient(180deg, #E3E9EF 0%, #E3E9EF 30%, #F2F5F8 55%, #FFFFFF 82%, #FFFFFF 100%);"
+    ></div>
+  </div>
+
   {/* Mobile & Tablet: Sticky Scroll-Flipping Stacked Cards */}
-  <div id="advantage-mobile-runway" class="lg:hidden relative min-h-[210vh] min-h-[210dvh]">
+  <div id="advantage-mobile-runway" class="lg:hidden relative z-10 min-h-[210vh] min-h-[210dvh]">
     <div class="sticky top-0 min-h-screen h-[100dvh] flex flex-col justify-center pt-16 pb-8 sm:py-20">
       <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-6 sm:mb-12 max-w-3xl mx-auto">
@@ -156,7 +167,7 @@ const hillstackItems = [
   </div>
 
   {/* Desktop: Asymmetric Elevated Contrast Cards */}
-  <div class="hidden lg:block py-28">
+  <div class="hidden lg:block relative z-10 py-28">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-16 max-w-3xl mx-auto">
         <h2 class="text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">

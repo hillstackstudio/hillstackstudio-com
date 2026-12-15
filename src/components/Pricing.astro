@@ -20,7 +20,17 @@ const featureSections = [
 ---
 
 <section id="pricing" class="py-20 md:py-28 section-divider-b relative">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  {/* Reverse Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+  <div
+    class="page-frame-rails pointer-events-none absolute inset-0 z-0"
+    aria-hidden="true"
+  >
+    <div
+      class="page-frame-rails__inner mx-auto h-full w-full"
+      style="background: linear-gradient(180deg, #E3E9EF 0%, #E3E9EF 30%, #F2F5F8 55%, #FFFFFF 82%, #FFFFFF 100%);"
+    ></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     {/* Section Headline */}
     <div class="text-center mb-16 max-w-3xl mx-auto">
       <h2 class="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">

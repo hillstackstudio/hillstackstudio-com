@@ -64,8 +64,20 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
   };
 
   return (
-    <section id="contact" className="py-20 md:py-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="relative py-20 md:py-28">
+      {/* Reverse Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+      <div
+        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
+        aria-hidden="true"
+      >
+        <div
+          className="page-frame-rails__inner mx-auto h-full w-full"
+          style={{
+            background: 'linear-gradient(180deg, #E3E9EF 0%, #E3E9EF 30%, #F2F5F8 55%, #FFFFFF 82%, #FFFFFF 100%)',
+          }}
+        />
+      </div>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 max-w-3xl mx-auto">
           <h2 className="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">
             Improve your digital presence

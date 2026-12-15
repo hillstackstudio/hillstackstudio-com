@@ -15,22 +15,22 @@ import siteContext from '../data/siteContext.json';
   />
 
   <main id="main-content" class="relative flex-grow flex flex-col items-center text-center overflow-hidden">
-    {/* Atmospheric Top Gradient Wash (Soft Blue / Surface tint matching site theme) */}
-    <div 
-      class="absolute top-0 inset-x-0 h-[540px] sm:h-[620px] pointer-events-none -z-0 overflow-hidden" 
+    {/* Forward Interior Gradient matching Home Page (constrained inside page frame rails; outer margins stay white) */}
+    <div
+      class="page-frame-rails pointer-events-none absolute inset-0 z-0"
       aria-hidden="true"
     >
-      <div 
-        class="absolute top-10 left-1/2 -translate-x-1/2 w-[720px] sm:w-[940px] h-[380px] rounded-full blur-3xl opacity-60 bg-gradient-to-br from-blue-100/70 via-indigo-50/40 to-transparent pointer-events-none"
+      <div
+        class="page-frame-rails__inner mx-auto h-full w-full"
+        style="background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%);"
       ></div>
     </div>
 
-    {/* Reading Column Layout (Mirroring exact reference typographic cadence) */}
-    <div class="relative z-10 w-full pt-16 sm:pt-24 md:pt-32 pb-24 sm:pb-36 md:pb-48 px-4 sm:px-6 font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-      
+    {/* Hero Band */}
+    <div class="relative z-10 w-full pt-16 sm:pt-24 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6 font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
       {/* Hero Headline - Positioned outside description container for single-line display on desktop, no orphaned period on mobile */}
       <h1 
-        class="font-fraunces text-[clamp(1.75rem,5.5vw,3.625rem)] font-bold text-[#0B0F19] tracking-[-0.025em] leading-[1.08] max-w-4xl mx-auto px-3 sm:px-4 text-center mb-9 sm:mb-10 md:mb-11"
+        class="font-fraunces text-[clamp(1.75rem,5.5vw,3.625rem)] font-bold text-[#0B0F19] tracking-[-0.025em] leading-[1.08] max-w-4xl mx-auto px-3 sm:px-4 text-center"
         style="font-family: 'Fraunces', Georgia, serif;"
       >
         Hey, we're{" "}
@@ -78,160 +78,120 @@ import siteContext from '../data/siteContext.json';
           </span>.
         </span>
       </h1>
+    </div>
 
-      {/* Brand Logo - Positioned directly under headline with no white background */}
-      <div class="flex justify-center mb-8 sm:mb-10">
-        <img 
-          src="/dark-logo.svg" 
-          alt="Hill Stack Studio Icon" 
-          class="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-2xl shadow-sm hover:scale-105 transition-transform duration-200" 
-        />
+    {/* Architectural Editorial Grid — Vision & Mission (aligned with page frame rails & 1px hairlines) */}
+    <section
+      class="relative z-10 w-full section-divider-t section-divider-b"
+      aria-label="Vision and Mission"
+    >
+      <div class="page-frame-rails w-full">
+        <div class="page-frame-rails__inner mx-auto w-full">
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[rgba(71,85,105,0.18)]">
+            {/* Vision */}
+            <div class="py-10 sm:py-12 md:py-14 px-6 sm:px-10 md:px-12 lg:px-16 text-left">
+              <div class="max-w-[28rem] mx-auto">
+                <h2
+                  class="!text-xs sm:!text-[0.8125rem] !font-bold uppercase !tracking-[0.18em] !leading-[1.2] text-slate-500 mb-4"
+                  style="font-family: 'Plus Jakarta Sans', sans-serif;"
+                >
+                  Our Vision
+                </h2>
+                <p
+                  class="font-fraunces text-[1.3125rem] sm:text-[1.4375rem] md:text-[1.5rem] font-medium text-[#0B0F19] tracking-[-0.015em] leading-[1.42] text-pretty"
+                  style="font-family: 'Fraunces', Georgia, serif;"
+                >
+                  A world where everyday people discover the local businesses best built to serve them.
+                </p>
+              </div>
+            </div>
+
+            {/* Mission */}
+            <div class="py-10 sm:py-12 md:py-14 px-6 sm:px-10 md:px-12 lg:px-16 text-left">
+              <div class="max-w-[28rem] mx-auto">
+                <h2
+                  class="!text-xs sm:!text-[0.8125rem] !font-bold uppercase !tracking-[0.18em] !leading-[1.2] text-slate-500 mb-4"
+                  style="font-family: 'Plus Jakarta Sans', sans-serif;"
+                >
+                  Our Mission
+                </h2>
+                <p
+                  class="font-fraunces text-[1.3125rem] sm:text-[1.4375rem] md:text-[1.5rem] font-medium text-[#0B0F19] tracking-[-0.015em] leading-[1.42] text-pretty"
+                  style="font-family: 'Fraunces', Georgia, serif;"
+                >
+                  To help small businesses by providing access to quality engineering and the same technical solutions large companies use to stay ahead.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      {/* Vision & Mission Section */}
-      <section class="max-w-4xl mx-auto px-4 sm:px-6 mb-4 text-center" aria-label="Vision and Mission">
-        <div class="flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-x-8 md:gap-y-4 max-w-3xl mx-auto">
-          {/* Vision */}
-          <div class="md:contents">
-            <h2 
-              class="text-3xl sm:text-4xl md:text-5xl font-bold font-fraunces text-[#0B0F19] tracking-tight leading-[1.08] mb-3 sm:mb-4 md:mb-0 md:col-start-1 md:row-start-1"
-              style="font-family: 'Fraunces', Georgia, serif;"
-            >
-              Our Vision
-            </h2>
-            <p class="text-lg sm:text-xl md:text-[1.3125rem] font-alegreya-sans text-slate-700 leading-relaxed max-w-md mx-auto md:max-w-none md:col-start-1 md:row-start-2 md:self-center" style="font-family: 'Alegreya Sans', sans-serif;">
-              A world where everyday people discover the local businesses best built to serve them.
-            </p>
-          </div>
+    {/* Story Band */}
+    <div class="relative z-10 w-full pt-16 sm:pt-20 md:pt-24 pb-24 sm:pb-36 md:pb-48 px-4 sm:px-6 font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
 
-          {/* Horizontal Dashed Line Divider Between Vision and Mission */}
-          <div class="my-6 md:my-0 md:col-start-2 md:row-start-2 flex items-center justify-center flex-shrink-0 md:self-center px-1 sm:px-2" aria-hidden="true">
-            <div class="w-12 md:w-[72px] border-t border-dashed border-black"></div>
-          </div>
+      {/* Story Section */}
+      <section class="w-full mx-auto" aria-labelledby="our-story-heading">
+        <div class="max-w-[540px] mx-auto px-4 sm:px-0 mb-10 sm:mb-12 md:mb-14">
+          <h2 
+            id="our-story-heading"
+            class="text-3xl sm:text-4xl md:text-5xl font-bold font-fraunces text-[#0B0F19] tracking-tight mb-6 sm:mb-8 leading-[1.08] text-center"
+            style="font-family: 'Fraunces', Georgia, serif;"
+          >
+            Our Story
+          </h2>
+          <p class="font-fraunces italic text-[1.3125rem] sm:text-[1.4375rem] md:text-[1.5rem] font-medium text-[#0B0F19] tracking-[-0.015em] leading-[1.42] max-w-[540px] mx-auto text-center text-pretty" style="font-family: 'Fraunces', Georgia, serif;">
+            The internet and search have moved forward. Most small business websites haven't, so we're here to help.
+          </p>
+        </div>
 
-          {/* Mission */}
-          <div class="md:contents">
-            <h2 
-              class="text-3xl sm:text-4xl md:text-5xl font-bold font-fraunces text-[#0B0F19] tracking-tight leading-[1.08] mb-3 sm:mb-4 md:mb-0 md:col-start-3 md:row-start-1"
-              style="font-family: 'Fraunces', Georgia, serif;"
-            >
-              Our Mission
-            </h2>
-            <p class="text-lg sm:text-xl md:text-[1.3125rem] font-alegreya-sans text-slate-700 leading-relaxed max-w-md mx-auto md:max-w-none md:col-start-3 md:row-start-2 md:self-center" style="font-family: 'Alegreya Sans', sans-serif;">
-              To help small businesses by providing access to quality engineering and the same technical solutions large companies use to stay ahead.
-            </p>
+        {/* Stacked Paper Note (inspired by Basecamp's tactile letter stack) */}
+        <div class="story-letter">
+          <div class="story-letter__container">
+            <article class="story-letter__sheet text-left font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                How people discover local businesses has fundamentally changed. Customers aren't just typing keywords into Google anymore. They're asking AI assistants (Siri, ChatGPT) through extended conversations for trusted business recommendations.
+              </p>
+
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                Companies with full teams of engineers are currently making this transition. But for local businesses, from clinics and landscapers to neighborhood shops, access to these same technical resources, strategies and tools is often out of reach.
+              </p>
+
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                It became clear to us that many amazing, hardworking business owners were at risk of being left behind simply because they didn't have the same access to enterprise-grade engineering and technology.
+              </p>
+
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                Hill Stack Studio was founded to solve this problem. We provide modern engineering, Answer Engine Optimization (AEO), and full website redesigns paired with the strategic consulting our local businesses deserve.
+              </p>
+
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                We started our agency because the small business owners in our community aren’t strangers to us. We believe that when you do exceptional, high-quality work, your community deserves to find you easily. That’s why we’re here: to bring technology to the forefront of hardworking local businesses.
+              </p>
+
+              <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.6] text-slate-700 text-pretty">
+                Technology should serve all businesses, not only those who can hire an engineering team.
+              </p>
+
+              <div class="story-letter__signature pt-4 sm:pt-5 text-left font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
+                <p class="text-lg sm:text-[1.2rem] md:text-[1.275rem] leading-[1.5] text-slate-700">
+                  With Care,
+                </p>
+                <p 
+                  class="mt-3 font-homemade-apple text-xl sm:text-2xl md:text-[1.75rem] text-[#0B0F19] leading-relaxed" 
+                  style="font-family: 'Homemade Apple', cursive;"
+                >
+                  Ben &amp; Erin Kea
+                </p>
+                <p class="mt-1 text-base sm:text-lg text-slate-600 font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
+                  Hill Stack Studio Team
+                </p>
+              </div>
+            </article>
           </div>
         </div>
       </section>
-
-      {/* Vertical Dashed Tick Divider - Connecting Vision/Mission to Story */}
-      <div class="w-px h-[72px] mx-auto mt-12 mb-[26px] border-l border-dashed border-black" aria-hidden="true"></div>
-
-      {/* Story Section */}
-      <div class="max-w-[528px] mx-auto px-4 sm:px-0">
-        <h2 
-          class="text-3xl sm:text-4xl md:text-5xl font-bold font-fraunces text-[#0B0F19] tracking-tight mb-6 sm:mb-8 leading-[1.08] text-center"
-          style="font-family: 'Fraunces', Georgia, serif;"
-        >
-          <span class="hand-drawn-wrapper">
-            <span class="hand-drawn-text">Our Story</span>
-            <svg 
-              class="hand-drawn-underline" 
-              viewBox="0 0 280 24" 
-              fill="none" 
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <filter id="crayon-roughness-story" x="-10%" y="-40%" width="120%" height="180%" filterUnits="objectBoundingBox">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" result="noise" />
-                  <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="displaced" />
-                  <feMerge>
-                    <feMergeNode in="displaced" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <path 
-                class="hand-drawn-path"
-                d="M 6,17 C 52,19 118,13 182,10 C 218,8.5 254,9 275,13"
-                stroke="#FBF719" 
-                stroke-width="7" 
-                stroke-linecap="round" 
-                stroke-linejoin="round" 
-                filter="url(#crayon-roughness-story)"
-                opacity="0.95"
-              />
-              <path 
-                class="hand-drawn-path"
-                d="M 16,16 C 68,17.5 132,13 192,10.5 C 224,9.2 250,9.8 268,12"
-                stroke="#FBF719" 
-                stroke-width="4" 
-                stroke-linecap="round" 
-                stroke-linejoin="round" 
-                filter="url(#crayon-roughness-story)"
-                opacity="0.85"
-              />
-            </svg>
-          </span>
-        </h2>
-        <p class="text-[1.3125rem] sm:text-[1.5rem] md:text-[1.625rem] leading-[1.35] font-bold text-[#0B0F19] max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          The internet and search have moved forward. Most small business websites haven't, so we're here to help.
-        </p>
-      </div>
-
-      {/* Horizontal Divider 1 */}
-      <div class="w-12 sm:w-16 md:w-[72px] mx-auto my-12 border-t border-dashed border-black" aria-hidden="true"></div>
-
-      {/* Narrative Section 2: Industry Shift & Search Transformation */}
-      <article class="max-w-[540px] mx-auto px-4 sm:px-0 space-y-4 sm:space-y-5">
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          How people discover local businesses has fundamentally changed. Customers aren't just typing keywords into Google anymore. They're asking AI assistants (Siri, ChatGPT) through extended conversations for trusted business recommendations.
-        </p>
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          Companies with full teams of engineers are currently making this transition. But for local businesses, from clinics and landscapers to neighborhood shops, access to these same technical resources, strategies and tools is often out of reach.
-        </p>
-      </article>
-
-      {/* Horizontal Divider 2 */}
-      <div class="w-12 sm:w-16 md:w-[72px] mx-auto my-12 border-t border-dashed border-black" aria-hidden="true"></div>
-
-      {/* Narrative Section 3: The Need & Studio Mission */}
-      <article class="max-w-[540px] mx-auto px-4 sm:px-0 space-y-4 sm:space-y-5">
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          It became clear to us that many amazing, hardworking business owners were at risk of being left behind simply because they didn't have the same access to enterprise-grade engineering and technology.
-        </p>
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          Hill Stack Studio was founded to solve this problem. We provide modern engineering, Answer Engine Optimization (AEO), and full website redesigns paired with the strategic consulting our local businesses deserve.
-        </p>
-      </article>
-
-      {/* Horizontal Divider 3 */}
-      <div class="w-12 sm:w-16 md:w-[72px] mx-auto my-12 border-t border-dashed border-black" aria-hidden="true"></div>
-
-      {/* Narrative Section 4: Community Focus & Commitment */}
-      <article class="max-w-[540px] mx-auto px-4 sm:px-0 space-y-4 sm:space-y-5">
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          We started our agency because the small business owners in our community aren’t strangers to us. We believe that when you do exceptional, high-quality work, your community deserves to find you easily. That’s why we’re here: to bring technology to the forefront of hardworking local businesses.
-        </p>
-        <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700 max-w-[540px] mx-auto text-pretty font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          Technology should serve all businesses, not only those who can hire an engineering team.
-        </p>
-        <div class="pt-4 text-left font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-          <p class="text-lg sm:text-[1.25rem] md:text-[1.3125rem] leading-[1.5] text-slate-700">
-            With Care,
-          </p>
-          <p 
-            class="mt-3 font-homemade-apple text-xl sm:text-2xl md:text-[1.625rem] text-[#0B0F19] leading-relaxed" 
-            style="font-family: 'Homemade Apple', cursive;"
-          >
-            Ben &amp; Erin Kea
-          </p>
-          <p class="mt-1 text-base sm:text-lg text-slate-600 font-alegreya-sans" style="font-family: 'Alegreya Sans', sans-serif;">
-            Hill Stack Studio Team
-          </p>
-        </div>
-      </article>
 
     </div>
 
@@ -243,3 +203,124 @@ import siteContext from '../data/siteContext.json';
     email={siteContext.contact.email}
   />
 </BaseLayout>
+
+<style>
+  .story-letter {
+    --paper-bg: #ffffff;
+    --paper-tint: #fdfcfa;
+    --paper-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.06),
+      0 0.25rem 2rem -1rem rgba(15, 23, 42, 0.1),
+      0 0.5rem 2.75rem -1.25rem rgba(15, 23, 42, 0.16),
+      0 0.5rem 1.25rem -1.4rem rgba(15, 23, 42, 0.2),
+      0 1rem 1.75rem -2rem rgba(15, 23, 42, 0.24),
+      0 1.4rem 2.25rem -2.4rem rgba(15, 23, 42, 0.28);
+    --paper-shadow-soft:
+      0 0 0 1px rgba(15, 23, 42, 0.055),
+      0 0.25rem 1.75rem -1rem rgba(15, 23, 42, 0.06),
+      0 0.5rem 2.5rem -1.25rem rgba(15, 23, 42, 0.09),
+      0 0.5rem 1.15rem -1.4rem rgba(15, 23, 42, 0.12),
+      0 0.9rem 1.6rem -2rem rgba(15, 23, 42, 0.14);
+
+    position: relative;
+    padding-inline: 0.875rem;
+    padding-block: 0.5rem 1rem;
+  }
+
+  .story-letter__container {
+    position: relative;
+    margin-inline: auto;
+    width: min(100%, 42.5rem);
+    isolation: isolate;
+  }
+
+  .story-letter__container::before,
+  .story-letter__container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--paper-bg);
+    box-shadow: var(--paper-shadow-soft);
+    pointer-events: none;
+  }
+
+  .story-letter__container::before {
+    width: 99.1%;
+    height: 100%;
+    transform: rotate(-0.95deg) translate(0.2%, 0.1%);
+    z-index: 0;
+  }
+
+  .story-letter__container::after {
+    width: 99.3%;
+    height: 97.8%;
+    transform: rotate(0.35deg) translate(0.2%, 1.2%);
+    z-index: 0;
+  }
+
+  .story-letter__sheet {
+    position: relative;
+    z-index: 1;
+    background-color: var(--paper-bg);
+    background-image: linear-gradient(180deg, var(--paper-bg) 0%, var(--paper-tint) 100%);
+    box-shadow: var(--paper-shadow);
+    padding: 2.25rem 1.75rem;
+    transform: rotate(-0.25deg);
+  }
+
+  .story-letter__sheet > * + * {
+    margin-top: 1.35rem;
+  }
+
+  .story-letter__sheet > .story-letter__signature {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .story-letter {
+      padding-inline: 1.5rem;
+    }
+
+    .story-letter__container::before {
+      transform: rotate(-1.45deg) translate(0.2%, 0.1%);
+    }
+
+    .story-letter__container::after {
+      height: 97.5%;
+      transform: rotate(0.45deg) translate(0.3%, 1.4%);
+    }
+
+    .story-letter__sheet {
+      padding: 3.25rem 3.25rem;
+      transform: rotate(-0.4deg);
+    }
+
+    .story-letter__sheet > * + * {
+      margin-top: 1.5rem;
+    }
+
+    .story-letter__sheet > .story-letter__signature {
+      margin-top: 2.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .story-letter__container {
+      width: min(100%, 45rem);
+    }
+
+    .story-letter__container::before {
+      transform: rotate(-2.6deg) translate(0.2%, 0.1%);
+    }
+
+    .story-letter__container::after {
+      transform: rotate(0.7deg) translate(0.3%, 1.5%);
+    }
+
+    .story-letter__sheet {
+      padding: 4rem 4.25rem;
+      transform: rotate(-0.75deg);
+    }
+  }
+</style>

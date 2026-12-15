@@ -165,7 +165,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
               aria-hidden="true"
             >
               <div
-                className="absolute top-0 bottom-0 rounded-full bg-[#169F94] transition-[left] duration-300 ease-out"
+                className="absolute top-0 bottom-0 rounded-full bg-slate-500 transition-[left] duration-300 ease-out"
                 style={{
                   width: `${100 / totalSlides}%`,
                   left: `${(activeSlide / totalSlides) * 100}%`,
@@ -274,9 +274,21 @@ const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
   return (
     <section
       id="recent-work"
-      className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative overflow-hidden bg-white"
+      className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Forward Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+      <div
+        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
+        aria-hidden="true"
+      >
+        <div
+          className="page-frame-rails__inner mx-auto h-full w-full"
+          style={{
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
+          }}
+        />
+      </div>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header matching site design system */}
         <div className="text-center mb-14 sm:mb-20 max-w-3xl mx-auto">
           <h2

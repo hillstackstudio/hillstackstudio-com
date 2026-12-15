@@ -57,8 +57,18 @@ const costRows = [
 ];
 ---
 
-<section id="website-cost" class="py-20 md:py-28 section-divider-b bg-white overflow-x-clip">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section id="website-cost" class="relative py-20 md:py-28 section-divider-b overflow-x-clip">
+  {/* Forward Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+  <div
+    class="page-frame-rails pointer-events-none absolute inset-0 z-0"
+    aria-hidden="true"
+  >
+    <div
+      class="page-frame-rails__inner mx-auto h-full w-full"
+      style="background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%);"
+    ></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-14 sm:mb-16 max-w-3xl mx-auto">
       <h2 class="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">
         Average business website cost
@@ -154,7 +164,7 @@ const costRows = [
                     <div
                       id={`cost-tooltip-${index}`}
                       role="tooltip"
-                      class="cost-tooltip pointer-events-none opacity-0 absolute bottom-full right-0 sm:right-auto sm:left-1/2 mb-2 sm:mb-2.5 w-56 max-w-full sm:w-64 rounded-2xl bg-[#0B0F19] text-white p-3.5 shadow-[0_14px_34px_rgba(11,15,25,0.28)] border border-white/10 z-30 transition-all duration-200"
+                      class="cost-tooltip pointer-events-none opacity-0 absolute bottom-full right-0 sm:right-auto sm:left-1/2 mb-2 sm:mb-2.5 w-56 max-w-full sm:max-w-none sm:w-64 rounded-2xl bg-[#0B0F19] text-white p-3.5 shadow-[0_14px_34px_rgba(11,15,25,0.28)] border border-white/10 z-30 transition-all duration-200"
                     >
                       <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#2DD4BF] mb-1">
                         Best for

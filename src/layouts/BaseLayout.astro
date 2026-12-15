@@ -65,13 +65,21 @@ const ogImageUrl = new URL(image, siteUrl).href;
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaData)} />
 </head>
-<body class="relative bg-gradient-to-b from-[#E3E9EF] via-[#F6F9FB] via-50% to-[#F6F9FB] text-[#1E293B] antialiased min-h-screen min-h-[100dvh] flex flex-col selection:bg-blue-100 selection:text-blue-900">
+<body class="relative isolate bg-white text-[#1E293B] antialiased min-h-screen min-h-[100dvh] flex flex-col selection:bg-blue-100 selection:text-blue-900">
   <a
     href="#main-content"
     class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-black focus:text-white focus:px-5 focus:py-3 focus:rounded-full focus:font-bold focus:text-sm focus:shadow-lg focus:outline-none"
   >
     Skip to main content
   </a>
+
+  <!-- Framed Interior Background (constrained inside left & right rails; outer margins stay white) -->
+  <div
+    class="page-frame-rails pointer-events-none select-none absolute inset-0 -z-10 overflow-hidden"
+    aria-hidden="true"
+  >
+    <div class="page-frame-rails__inner mx-auto h-full w-full bg-gradient-to-b from-[#E3E9EF] via-[#F6F9FB] via-50% to-[#F6F9FB]"></div>
+  </div>
 
   <!-- Architectural Left & Right Vertical Frame Rails -->
   <div

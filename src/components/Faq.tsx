@@ -74,14 +74,27 @@ const Faq: React.FC<FaqProps> = ({
   };
 
   return (
-    <section id="faq" className="py-20 md:py-28 section-divider-b bg-white">
+    <section id="faq" className="relative py-20 md:py-28 section-divider-b">
+      {/* Forward Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+      <div
+        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
+        aria-hidden="true"
+      >
+        <div
+          className="page-frame-rails__inner mx-auto h-full w-full"
+          style={{
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
+          }}
+        />
+      </div>
+
       {/* FAQ Schema Markup for Search Engines and AI Crawlers */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header matching site design system */}
         <div className="text-center mb-12 sm:mb-16 max-w-3xl mx-auto">
           <h2 className="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08]">

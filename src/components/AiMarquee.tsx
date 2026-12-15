@@ -44,18 +44,6 @@ export const AiMarquee: React.FC<AiMarqueeProps> = ({
 
   return (
     <div className="relative w-full my-6 sm:my-8 md:my-10">
-      {/* Radial Glow behind AI Marquee (#F9FAFC) for contrast and readability */}
-      <div 
-        className="absolute top-1/2 left-1/2 w-[95%] max-w-[900px] h-[180px] sm:h-[220px] rounded-full pointer-events-none -z-10"
-        style={{
-          background: 'radial-gradient(ellipse at center, rgba(249, 250, 252, 0.96) 0%, rgba(249, 250, 252, 0.88) 45%, rgba(249, 250, 252, 0.45) 70%, rgba(249, 250, 252, 0) 85%)',
-          filter: 'blur(30px)',
-          transform: 'translate3d(-50%, -50%, 0)',
-          WebkitTransform: 'translate3d(-50%, -50%, 0)',
-        }}
-        aria-hidden="true"
-      />
-
       {/* Title above marquee matching site design system */}
       <span className="relative z-10 text-[#0B0F19] text-sm font-bold uppercase tracking-wider mb-4 sm:mb-5 block text-center">
         {title}

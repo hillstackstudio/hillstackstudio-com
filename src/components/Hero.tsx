@@ -1,5 +1,6 @@
 import React from 'react';
 import AiMarquee from './AiMarquee';
+import AiChatRankHero from './AiChatRankHero';
 
 interface HeroProps {
   companyName?: string;
@@ -18,44 +19,31 @@ const Hero: React.FC<HeroProps> = ({
 }) => {
   return (
     <section className="relative overflow-hidden -mt-20 pt-28 pb-16 sm:pt-36 md:pt-44 md:pb-20 section-divider-b">
-      {/* Hero Background Image */}
-      <div className="absolute inset-0 pointer-events-none -z-0 overflow-hidden" aria-hidden="true">
-        <img 
-          src="/images/water-bg2.webp" 
-          alt="" 
-          className="w-full h-full object-cover object-center"
-        />
-        {/* Bottom gradient fade into next section (#E3E9EF) */}
-        <div 
-          className="absolute inset-x-0 bottom-0 h-32 sm:h-44 md:h-56 pointer-events-none"
+      {/* Hero Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
+      <div
+        className="page-frame-rails pointer-events-none absolute inset-0 -z-0"
+        aria-hidden="true"
+      >
+        <div
+          className="page-frame-rails__inner mx-auto h-full w-full"
           style={{
-            background: 'linear-gradient(to bottom, rgba(227, 233, 239, 0) 0%, rgba(227, 233, 239, 0.4) 35%, rgba(227, 233, 239, 0.85) 70%, #E3E9EF 100%)'
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
           }}
         />
       </div>
-
       {/* Foreground Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Radial Glow behind text for high contrast readability (#F9FAFC) */}
-        <div 
-          className="absolute top-[42%] sm:top-[44%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] sm:w-[90%] md:w-[85%] max-w-[1050px] h-[520px] sm:h-[620px] md:h-[680px] rounded-full pointer-events-none -z-10"
-          style={{
-            background: 'radial-gradient(ellipse at center, rgba(249, 250, 252, 0.96) 0%, rgba(249, 250, 252, 0.90) 38%, rgba(249, 250, 252, 0.55) 62%, rgba(249, 250, 252, 0) 82%)',
-            filter: 'blur(35px)'
-          }}
-          aria-hidden="true"
-        />
 
         {/* Main Headline */}
         <h1 
-          className="hero-landing-headline font-fraunces text-[clamp(2.75rem,8vw,5rem)] font-bold text-[#0B0F19] tracking-tight max-w-5xl mx-auto leading-[1.08] sm:leading-[1.12] mb-8 sm:mb-12"
+          className="hero-landing-headline font-fraunces text-[clamp(2rem,5vw,3.5rem)] font-bold text-[#0B0F19] tracking-[-0.03em] max-w-6xl mx-auto leading-[1.1] mb-6 sm:mb-8"
           style={{ 
             fontFamily: "'Fraunces', Georgia, serif",
             fontWeight: 700
           }}
         >
           Help Local Customers <br />
-          Find Your Business <br />
+          Find Your Business{' '}
           <span className="hand-drawn-wrapper">
             <span className="hand-drawn-text">Instantly</span>
             {/* Hand-drawn organic angled underline */}
@@ -106,24 +94,29 @@ const Hero: React.FC<HeroProps> = ({
         </h1>
 
         {/* Subtitle Paragraph */}
-        <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-12 sm:mb-16 font-normal leading-relaxed">
+        <p className="text-base sm:text-lg md:text-xl font-normal leading-[1.5] tracking-[-0.01em] text-slate-700 max-w-2xl mx-auto mb-8 sm:mb-10">
           {aboutText}
         </p>
 
         {/* Action Buttons: Audit on left, Learn More on right */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 sm:mb-20 md:mb-24">
+        <div className="flex flex-wrap items-center justify-center gap-3.5 mb-10 sm:mb-12 md:mb-14">
           <a
             href="#contact"
-            className="w-full sm:w-auto inline-flex items-center justify-center bg-black hover:bg-slate-900 text-white border border-black px-8 py-3.5 rounded-full font-bold text-base transition-all duration-200 active:scale-95 shadow-md hover:shadow-lg"
+            className="inline-flex items-center justify-center whitespace-nowrap font-sans text-base font-semibold leading-[1.25] tracking-[-0.01em] text-white bg-[#111111] hover:bg-[#262626] border-0 px-5 py-3 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-all duration-200 active:scale-[0.98]"
           >
             <span>{primaryCallToAction}</span>
           </a>
           <a
             href="/about"
-            className="w-full sm:w-auto inline-flex items-center justify-center bg-transparent hover:bg-black/5 text-[#0B0F19] border border-black px-8 py-3.5 rounded-full font-bold text-base transition-all duration-200 shadow-none active:scale-95"
+            className="inline-flex items-center justify-center whitespace-nowrap font-sans text-base font-semibold leading-[1.25] tracking-[-0.01em] text-[#111111] bg-transparent hover:bg-black/5 border border-[#111111]/25 px-5 py-3 rounded-full shadow-none transition-all duration-200 active:scale-[0.98]"
           >
             Learn More
           </a>
+        </div>
+
+        {/* AI Chat Search Ranking Visual (below header & text, above AI marquee) */}
+        <div className="mb-12 sm:mb-14 md:mb-16 text-left">
+          <AiChatRankHero />
         </div>
 
         {/* AI Search Brand Infinite Scrolling Marquee */}
