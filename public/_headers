@@ -1,0 +1,5 @@
+/clients/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN
+  Cache-Control: no-cache

@@ -52,11 +52,13 @@ Hill Stack Studio provides 9 specialized services tailored for local service pro
 ```text
 /
 ├── public/
+│   ├── clients/                # Unlisted standalone client design system boards (noindex, no-cache)
 │   ├── images/
 │   │   ├── ai-logos/           # AI search engine logos (ChatGPT, Gemini, Claude, etc.)
 │   │   ├── recent-work/        # Featured client portfolio screenshots
 │   │   ├── services/           # Service-specific vector illustrations & graphics
 │   │   └── team/               # Team member avatar assets
+│   ├── _headers                # Cloudflare Pages headers (X-Robots-Tag, Referrer-Policy, Cache-Control)
 │   ├── favicon.ico             # Favicon icon
 │   ├── favicon.svg             # Vector favicon
 │   ├── llms.txt                # Machine-readable context file for AI crawlers & LLMs
@@ -78,13 +80,19 @@ Hill Stack Studio provides 9 specialized services tailored for local service pro
 │   │   ├── Services.tsx        # Interactive service catalog tabs & cards (React)
 │   │   └── StickyMobileBar.astro # Floating mobile call & consultation action bar
 │   ├── data/
+│   │   ├── clientDesigns.ts    # Client display names & concept ordering for unlisted review boards
+│   │   ├── discoverClients.mjs # Build-time scanner for public/clients/ boards
 │   │   ├── servicesData.ts     # In-depth service details, features, processes & FAQs
 │   │   └── siteContext.json    # Global company metadata, contact info & services list
 │   ├── layouts/
-│   │   └── BaseLayout.astro    # Root layout with meta tags, SEO and JSON-LD schema
+│   │   ├── BaseLayout.astro    # Root layout with meta tags, SEO and JSON-LD schema
+│   │   └── ClientReviewLayout.astro # Unlisted noindex/no-referrer layout for client design boards
 │   ├── pages/
 │   │   ├── index.astro         # Homepage (Landing page)
 │   │   ├── about.astro         # About Us page (Mission, story and leadership)
+│   │   ├── clients/
+│   │   │   └── [client]/
+│   │   │       └── designs.astro # Dynamic unlisted client design review route (/clients/<slug>/designs)
 │   │   └── services/
 │   │       ├── index.astro     # Services directory page
 │   │       └── [slug].astro    # Dynamic static routes for each of the 9 services
@@ -108,6 +116,39 @@ The application statically pre-renders 12 routes on build:
 | `/about` | `src/pages/about.astro` | Company story, core mission and co-founders |
 | `/services` | `src/pages/services/index.astro` | Comprehensive catalog of all 9 agency services |
 | `/services/[slug]` | `src/pages/services/[slug].astro` | Dedicated deep-dive page for each service with FAQs and deliverables |
+| `/clients/[client]/designs` | `src/pages/clients/[client]/designs.astro` | Unlisted, `noindex` client design review board (auto-generated from `public/clients/`) |
+
+---
+
+## 🔒 Private Client Design Review Workflow
+
+Unlisted design system boards live under `public/clients/<client-slug>/` and are served full-bleed inside an `<iframe>` at `/clients/<client-slug>/designs`.
+
+### Adding a New Client or Concept
+1. **Create a client folder with an unguessable suffix** (so URLs aren't guessable without auth), e.g.:
+   - Single concept: `public/clients/<client-slug>-<random-id>/designs-board.html`
+   - Multiple concepts (recommended so each board's pan/zoom/comment `localStorage` stays isolated):
+     ```text
+     public/clients/<client-slug>-<random-id>/
+     ├── <concept-a>/board.html
+     └── <concept-b>/board.html
+     ```
+2. **Map the display name & concept order** in `src/data/clientDesigns.ts`:
+   ```ts
+   export const CLIENT_DESIGNS: Record<string, ClientDesignConfig> = {
+     'acme-co-a1b2c3d4': {
+       name: 'Acme Co',
+       designOrder: ['concept-a', 'concept-b'],
+     },
+   };
+   ```
+   - Boards are automatically labeled **Concept 1**, **Concept 2**, **Concept 3**, … in the top switcher and `Send Feedback` email subject.
+   - Deep-link directly to any concept using `?concept=2` (defaults to Concept 1).
+3. **Rebuild / Deploy**: Astro automatically pre-renders `/clients/<client-slug>/designs` at build time.
+
+### Privacy & Caching Safeguards
+- **Not publicly linked**: `/clients/*` is omitted from navigation, footer, `sitemap.xml`, `/sitemap`, and `robots.txt`.
+- **Search & referrer protection**: `ClientReviewLayout.astro` sets `noindex, nofollow` and `no-referrer` meta tags, and `public/_headers` configures Cloudflare Pages to send `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, `X-Frame-Options: SAMEORIGIN`, and `Cache-Control: no-cache` on `/clients/*` so revised boards are never stale.
 
 ---
 

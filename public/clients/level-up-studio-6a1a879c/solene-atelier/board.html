@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Taste · Solène Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..500;1,9..40,300..500&family=Pinyon+Script&display=swap">
+<style>
+  :root { --canvas: #e9e6e0; --canvas-ink: #655b4e; }
+  :root {
+    --taste-ground: #f5ede1;
+    --taste-surface: #f8f5f1;
+    --taste-surface-muted: #ece5d9;
+    --taste-ink: #292724;
+    --taste-ink-soft: #655b4e;
+    --taste-line: #c2bcb2;
+    --taste-line-subtle: #e1d9cd;
+    --taste-accent: #752108;
+    --taste-dark: #1c1915;
+    --taste-ink-inverse: #f5f2ed;
+    --taste-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-script: "Pinyon Script", Georgia, serif;
+    --taste-radius: 0px;
+    --taste-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>
+<script>
+/* Taste canvas runtime. Content lives in index.html as <template data-name> items; do not edit
+   this file to add, rename or restyle items. Plain script, no build, works from file://.
+
+   Item:  <template id="stable-id" data-name="Readable name" data-w="640" [data-h="400"] [data-x data-y]>
+            <style>:host{…}</style> …markup…
+          </template>
+   Script for an item (optional, in a script tag after the templates):
+          taste.setup('stable-id', (root) => { …; return () => cleanup })
+   One item alone at 1:1 for screenshots: index.html?solo=stable-id */
+;(() => {
+  'use strict'
+  const MIN_Z = 0.05
+  const MAX_Z = 4
+  const LIMIT = 1e6
+  const ROW = 3200 // widest a packed row gets
+  const GAP_X = 96
+  const GAP_Y = 128
+  const BAR = 30 // label row height in screen px
+  const setups = new Map()
+  window.taste = { setup: (id, fn) => setups.set(String(id), fn) }
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+  const finite = (n, lim = LIMIT) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= lim
+  const num = (v, d) => (v != null && v !== '' && Number.isFinite(+v) ? +v : d)
+
+  const CSS = `
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.tc-viewport{position:fixed;inset:0;overflow:hidden;cursor:default;touch-action:none;overscroll-behavior:none;outline:none}
+.tc-viewport:focus-visible{box-shadow:inset 0 0 0 2px var(--canvas-focus,#3b82f6)}
+.tc-world{position:absolute;left:0;top:0;transform-origin:0 0;--inv:1}
+.tc-item{position:absolute;left:0;top:0}
+.tc-bar{position:absolute;left:0;bottom:100%;display:flex;align-items:center;gap:4px;transform-origin:0 100%;transform:scale(var(--inv));white-space:nowrap;height:${BAR}px;max-width:calc(var(--w) / var(--inv))}
+.tc-bar button{all:unset;cursor:default;border-radius:4px;color:inherit;font:inherit}
+.tc-bar button:focus-visible{outline:2px solid var(--canvas-focus,#3b82f6);outline-offset:1px}
+.tc-bar .tc-name{padding:2px 4px;margin-left:-4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tc-bar .tc-handle{flex:none}
+.tc-name:hover{color:var(--canvas-ink-strong,#1f1f1e)}
+.tc-name[data-copied]::after{content:"  Copied";opacity:.7}
+.tc-name.tc-select{user-select:text;-webkit-user-select:text}
+.tc-handle{width:18px;height:18px;display:grid;place-items:center;opacity:.55}
+.tc-handle:hover,.tc-handle:focus-visible{opacity:1}
+.tc-handle svg{display:block}
+.tc-frame{position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08));overflow:hidden;container-type:inline-size} /* cqw in a piece = a share of its own width, in the canvas and alone */
+.tc-preview{flex:1 0 auto;min-height:0} /* nothing else: outer styles beat :host, items own their display */
+.tc-controls{position:fixed;right:12px;bottom:12px;display:flex;align-items:center;gap:1px;padding:2px;border-radius:6px;background:var(--canvas-panel,rgba(255,255,255,.92));box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08)),0 1px 2px rgba(0,0,0,.05);z-index:2;-webkit-font-smoothing:antialiased}
+.tc-controls button{all:unset;cursor:default;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;text-align:center;border-radius:4px;font:500 11.5px/24px ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em;color:var(--canvas-ink-strong,#1f1f1e);font-variant-numeric:tabular-nums}
+.tc-controls button:hover,.tc-controls button:focus-visible{background:color-mix(in srgb,currentColor 7%,transparent);outline:none}
+.tc-controls .tc-zoom{min-width:40px;padding:0 2px}
+.tc-controls .tc-icon{position:relative;display:inline-grid;place-items:center;padding:0}
+.tc-controls .tc-icon svg{display:block}
+.tc-controls .tc-caret{min-width:14px;width:14px}
+.tc-pill{position:absolute;top:-4px;right:-5px;min-width:14px;height:14px;padding:0 3.5px;box-sizing:border-box;border-radius:7px;box-shadow:0 0 0 1.5px var(--canvas-panel,#fff);background:var(--canvas-ink-strong,#1f1f1e);color:var(--canvas,#fff);font:600 9px/14px ui-sans-serif,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+.tc-pill:empty{display:none}
+.tc-sep{width:1px;height:14px;margin:0 3px;background:var(--canvas-line,rgba(0,0,0,.08))}
+neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
+.tc-controls button[aria-pressed=true]{background:color-mix(in srgb,currentColor 11%,transparent)}
+.tc-controls button:disabled{opacity:.3;background:none}
+.tc-version{pointer-events:none;padding:0 2px!important;min-width:28px!important}
+.tc-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`
+
+  let sync = () => {}
+  document.addEventListener('DOMContentLoaded', () => {
+    const templates = [...document.querySelectorAll('template[data-name]')]
+    const style = document.createElement('style')
+    style.textContent = CSS
+    document.head.append(style)
+    const solo = new URLSearchParams(location.search).get('solo')
+    if (solo != null) return renderSolo(templates.find((t) => t.id === solo))
+    start(templates)
+    // comments: annotate.js (github.com/Neueface/annotate) beside this file; M or the comment icon.
+    // Only the pieces take comments, never the canvas around them; its own bar is off, ours has the icons.
+    const s = document.createElement('script')
+    s.src = URL.createObjectURL(new Blob(["/* @neueface/annotate main @ 0cdff15 (dist/annotate.js), MIT, https://github.com/Neueface/annotate\n   Vendored: do not read or edit; replace the whole file to update. */\nvar Annotate=(()=>{var Xt=Object.defineProperty;var Ye=Object.getOwnPropertyDescriptor;var Xe=Object.getOwnPropertyNames;var Ue=Object.prototype.hasOwnProperty;var Ze=(n,a)=>{for(var i in a)Xt(n,i,{get:a[i],enumerable:!0})},Je=(n,a,i,c)=>{if(a&&typeof a==\"object\"||typeof a==\"function\")for(let s of Xe(a))!Ue.call(n,s)&&s!==i&&Xt(n,s,{get:()=>a[s],enumerable:!(c=Ye(a,s))||c.enumerable});return n};var Ge=n=>Je(Xt({},\"__esModule\",{value:!0}),n);var no={};Ze(no,{captureTarget:()=>Zt,copyText:()=>Nt,createAnnotate:()=>oe,createPicker:()=>Gt,createStore:()=>Jt,createTracker:()=>Qt,formatCommentsForAgent:()=>Ae,getElementSelector:()=>Ut,pageOf:()=>it,rectOf:()=>ut,resolveTarget:()=>Me});var J=globalThis.document,Se=(n,a,i)=>Math.max(a,Math.min(n,i)),Te=()=>Math.random().toString(36).slice(2),Rt=n=>(n.textContent||\"\").replace(/\\s+/g,\" \").trim().slice(0,240),Qe=(n,a,i=0)=>{for(n=n.replace(/\\d+/g,0),a=a.replace(/\\d+/g,0);i<n.length&&n[i]==a[i];)i++;return i*2>=Math.max(n.length,a.length)},et=(n,a,i,c)=>a.split(\" \").map(s=>(n?c.addEventListener:c.removeEventListener).call(c,s,i,!0)),it=(n=location.href)=>n.split(\"#\")[0],Ut=n=>{let a=[],i=n.tagName.toLowerCase();for(let c=n;c&&c!=c.ownerDocument.documentElement;c=c.parentElement){let s=c.tagName.toLowerCase();if(c.id){a.unshift(`${s}#${CSS.escape(c.id)}`);break}let m=[...(c.parentElement||c.getRootNode()).children].filter(v=>v.tagName==c.tagName);a.unshift(m.length>1?`${s}:nth-of-type(${m.indexOf(c)+1})`:s)}return a.join(\" > \")||i},Zt=(n,{x:a,y:i})=>{let{left:c,top:s,width:m,height:v}=n.getBoundingClientRect(),k=n.ownerDocument.defaultView,$={},T=[];for(let h of n.attributes)/^on|^style$/.test(h.name)||($[h.name]=h.value.slice(0,240));for(let h=n;h=h.getRootNode().host||h.ownerDocument!=J&&h.ownerDocument.defaultView?.frameElement;)T.unshift(Ut(h));return{url:location.href,viewport:{width:innerWidth,height:innerHeight},selector:Ut(n),shadowPath:T,tagName:n.localName,textSnippet:Rt(n),htmlPreview:n.cloneNode().outerHTML,attributes:$,styles:\"\",rect:{left:c,top:s,width:m,height:v},anchor:{x:m?Se((a-c)/m,0,1):.5,y:v?Se((i-s)/v,0,1):.5},documentPoint:{x:a+k.scrollX,y:i+k.scrollY}}},Ee=(n,a)=>n.host&&[...n.children].find(i=>i.matches(a))||n.querySelector(a),Me=n=>{try{let a=J;for(let m of n.shadowPath||[])if(!(a=Ee(a,m))||!(a=a.shadowRoot||a.contentDocument))return null;let i=n.textSnippet||\"\",c=Ee(a,n.selector),s=c?.localName==n.tagName;return s&&Rt(c)==i?c:i&&[...a.querySelectorAll(CSS.escape(n.tagName))].find(m=>Rt(m)==i)||(s&&Qe(Rt(c),i)?c:null)}catch{return null}},Ae=(n,a=\"\",i)=>{let c=new Map,s=0;for(let m of n){let v=m.target.url??a,k=m.target.viewport??i,$=[v?\"URL: \"+v:\"\",k?`Viewport: ${k.width} \\xD7 ${k.height} CSS px`:\"\"].filter(Boolean).join(`\n`);c.set($,[...c.get($)||[],m])}return[...c].flatMap(([m,v])=>[m,...v.map(({messages:k,target:$})=>`${++s}. ${k.length==1?k[0].text:k.map(T=>\"- \"+T.text).join(`\n`)}\n[<${$.tagName}>${$.textSnippet||\"\"}</${$.tagName}> selector: \\`${$.selector}\\`]`)]).filter(Boolean).join(`\n\n`)},ut=n=>{let a=n.getBoundingClientRect();if(n.ownerDocument==J)return a;let{left:i,top:c,width:s,height:m}=a;for(let v=n.ownerDocument.defaultView?.frameElement,k;v;v=v.ownerDocument!=J&&v.ownerDocument.defaultView?.frameElement)k=v.getBoundingClientRect(),i+=k.left+v.clientLeft,c+=k.top+v.clientTop;return{left:i,top:c,width:s,height:m}},Nt=async(n,a=J.body)=>{try{return await navigator.clipboard.writeText(n),!0}catch{let i=J.createElement(\"textarea\");i.value=n,a.append(i),i.select();let c=J.execCommand(\"copy\");return i.remove(),c}},De=n=>{let a=new Set,i=s=>s.target.localName==\"iframe\"&&c(s.target.contentDocument),c=s=>{if(!(!s?.defaultView||a.has(s))){a.add(s),n(1,s,s.defaultView),et(1,\"load\",i,s);for(let m of s.querySelectorAll(\"iframe\"))c(m.contentDocument)}};return{on:()=>c(J),off(){for(let s of a)s.defaultView&&(n(0,s,s.defaultView),et(0,\"load\",i,s));a.clear()}}};function Jt({storageKey:n=\"neueface-annotate\",author:a}={}){let i=new Set,c=()=>{try{let u=n&&JSON.parse(localStorage.getItem(n));return(Array.isArray(u)?u:u?.comments)||[]}catch{return[]}},s=c(),m=[],v=[],k=(u,x)=>{s=u;try{x!=\"storage\"&&n&&localStorage.setItem(n,JSON.stringify(s))}catch{}i.forEach(d=>d(s,x))},$=u=>{m=[...m.slice(-99),s],v=[],k(u,\"user\")},T=(u,x)=>$(s.flatMap(d=>d.id!=u?[d]:(d=x(d))?[{...d,updatedAt:Date.now()}]:[])),h=(u,x)=>!!u.length&&(x.push(s),k(u.pop(),\"undo\"),!0),j=u=>{n&&(u.key??n)==n&&(m=[],v=[],k(c(),\"storage\"))};globalThis.addEventListener?.(\"storage\",j);let M=u=>({id:Te(),role:\"user\",text:u,createdAt:Date.now(),...a&&{author:a}}),H=()=>s.filter(u=>u.status==\"open\"),Y=()=>Ae(H(),location.href,{width:innerWidth,height:innerHeight});return{get comments(){return s},subscribe:u=>(i.add(u),()=>i.delete(u)),add(u,x){let d=Date.now(),y={id:Te(),target:u,messages:[M(x)],status:\"open\",createdAt:d,updatedAt:d};return $([...s,y]),y},reply:(u,x)=>T(u,d=>({...d,messages:[...d.messages,M(x)]})),edit:(u,x,d)=>T(u,y=>({...y,messages:y.messages.map((r,C)=>C==x?{...r,text:d}:r)})),remove:(u,x)=>T(u,d=>x==null||d.messages.length<2?null:{...d,messages:d.messages.filter((y,r)=>r!=x)}),removeMany(u){u=new Set(u);let x=s.filter(y=>!u.has(y.id)),d=s.length-x.length;return d&&$(x),d},setStatus:(u,x)=>T(u,d=>({...d,status:x})),resolveAll(){let u=H().length;return u&&$(s.map(x=>x.status==\"open\"?{...x,status:\"resolved\",updatedAt:Date.now()}:x)),u},clear:()=>$([]),undo:()=>h(m,v),redo:()=>h(v,m),set(u){m=[],v=[],k(structuredClone(u),\"set\")},open:H,onPage(u=location.href){let x=it(u);return s.filter(d=>d.target.url?it(d.target.url)==x:1)},format:Y,copy:async()=>!!H().length&&Nt(Y()),destroy(){i.clear(),globalThis.removeEventListener?.(\"storage\",j)}}}function Gt({onHover:n,onPick:a,onKeyDown:i,ignore:c,cursor:s=\"crosshair\"}={}){let m,v,k=new Map,$=r=>r.composedPath().some(C=>C.hasAttribute?.(\"data-annotate-ui\"))||!!c?.(r),T=r=>{r.preventDefault(),r.stopImmediatePropagation()},h=r=>r==r.ownerDocument?.body||r==r.ownerDocument?.documentElement?null:r,j=r=>h(r.composedPath()[0]),M=r=>n?.($(r)?null:j(r),r),H=r=>a?.(r.button?null:j(r),{x:r.clientX,y:r.clientY},r),Y=r=>$(r)||((v=r.pointerType==\"touch\")?r.stopImmediatePropagation():(T(r),H(r))),u=r=>$(r)||(T(r),v&&H(r)),x=r=>$(r)||T(r),d=r=>{let C=r.composedPath()[0];if(r.key!=\"Enter\"||r.shiftKey||r.metaKey||r.ctrlKey||r.altKey||r.isComposing||$(r)||!h(C))return;let E=C.getBoundingClientRect();a?.(C,{x:E.left+E.width/2,y:E.top+E.height/2},r)!==!1&&T(r)},y=De((r,C,E)=>{if(r){let B=C.createElement(\"style\");B.textContent=`[data-annotating],[data-annotating] :not([data-annotate-ui],[data-annotate-ui] *){cursor:${s}!important;user-select:none!important}`,(C.head||C.documentElement).append(B),k.set(C,B)}else k.get(C)?.remove();C.documentElement.toggleAttribute(\"data-annotating\",r),et(r,\"pointermove focusin\",M,E),et(r,\"pointerdown\",Y,E),et(r,\"click\",u,E),et(r,\"pointerup mousedown mouseup dblclick auxclick contextmenu\",x,E),et(r,\"keydown\",d,E),C!=J&&i&&et(r,\"keydown\",i,E)});return{start:()=>m||(m=1,y.on()),stop:()=>m&&(m=0,y.off()),get active(){return!!m}}}function Qt({threads:n,onFrame:a}){let i=new Map,c=new WeakSet,s=[],m,v,k,$,T,h=new IntersectionObserver(d=>{for(let y of d)y.isIntersecting?c.delete(y.target):c.add(y.target);M()}),j=d=>{let y=i.get(d.id);return(y===void 0||y&&!y.isConnected)&&(i.set(d.id,y=Me(d.target)),y&&h.observe(y)),y},M=(d=!0)=>{k=0,d&&($=30),v||=m&&requestAnimationFrame(x)},H=new MutationObserver(()=>{T||=setTimeout(()=>(T=0,i.forEach((d,y)=>d||i.delete(y)),M()),200),M()}),Y=De((d,y,r)=>et(d,\"scroll resize animationstart transitionrun\",M,r)),u=(d,y)=>[d.left+d.width*(y?.x??1),d.top+d.height*(y?.y??0)];function x(){v=0;let d=$>0,y=d&&n(),r=d&&y.length!=s.length;if(d){let E=innerWidth,B=innerHeight,ht=new Map,W=[];for(let D=0;D<y.length;D++){let V=y[D],b=j(V),g=s[D],R=g;if(!b||c.has(b))(g?.thread!=V||g.element!=b||g.visible)&&(R={thread:V,element:b,visible:!1});else{let X=ht.get(b);X||ht.set(b,X={r:ut(b),a:[]});let[L,q]=u(X.r,V.target.anchor),N=X.a.filter(([A,mt])=>Math.abs(L-A)<24&&Math.abs(q-mt)<24).length;X.a.push([L,q]);let[nt,Q]=[[0,0],[18,0],[-18,0],[0,18],[0,-18],[18,18],[-18,18],[18,-18],[-18,-18]][N]??[0,18*Math.ceil(N/2)];L+=nt,q+=Q,R={thread:V,element:b,x:L,y:q,visible:L>-12&&L<E+12&&q>-12&&q<B+12}}r||=R!=g&&(!g||g.thread!=V||g.x!==R.x||g.y!==R.y||g.visible!=R.visible),W.push(R)}r&&(s=W),$=r?30:$-1}let C=a?.(s,d);k=r||C?0:k+1,m&&k<30&&(v=requestAnimationFrame(x))}return{start(){m||(m=1,Y.on(),H.observe(J.documentElement,{subtree:!0,childList:!0,attributes:!0,characterData:!0}),M())},stop(){m=0,cancelAnimationFrame(v),v=0,Y.off(),H.disconnect(),h.disconnect(),i.clear(),c=new WeakSet,s=[]},wake:M,element:j,get pins(){return s}}}var $t=globalThis.document,ft=(n,a,i)=>Math.max(a,Math.min(n,i)),G=n=>n.replace(/[&<\"]/g,a=>`&#${a.charCodeAt()};`),to=`:host{all:initial}*{box-sizing:border-box}[hidden]{display:none!important}\n.R{position:fixed;inset:0;pointer-events:none;font:12px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--i9);--s:#fff;--r:#fff;--i1:#f1f5f9;--i2:#e2e8f0;--i5:#64748b;--i7:#334155;--i9:#18181b;--d:#dc2626;--dh:#fef2f2;--tb:#000;--sh:0 0 .4px #0008,0 6px 18px #00000008,0 3px 9px #0000000f,0 1px 1px #0000000f;--a:var(--accent,#0d99ff)}\n@media(prefers-color-scheme:dark){.R{color-scheme:dark;--s:#323232;--r:#3a3a3a;--i1:#414141;--i2:#4a4a4a;--i5:#a0a0a0;--i7:#dedede;--i9:#f5f5f5;--d:#f87171;--dh:#3f2020;--tb:#171717;--sh:0 0 0 .5px #fff3,0 5px 14px #0006,0 1px 3px #0003;--a:var(--accent,#0c8ce9)}}\nbutton{font:inherit;color:inherit;background:none;border:0;height:26px;min-width:26px;padding:0 6px;border-radius:6px;cursor:pointer}\n:focus-visible{outline:2px solid var(--a)}\n.b,.p,.o,.q,.t{position:absolute;left:0;top:0}\n.b{border:1px solid var(--a);background:color-mix(in oklab,var(--a) 8%,transparent)}\n.p{width:24px;min-width:0;height:24px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--a);color:#fff;font-size:11px;font-weight:600;pointer-events:auto}\n.v{opacity:.45}\n.o,.q,.x,.k,.l,.w{pointer-events:auto;background:var(--r);border-radius:8px;box-shadow:var(--sh);cursor:default}\n.o,.q{width:min(256px,calc(100vw - 16px));padding:40px 12px 12px}\n.q{padding-top:12px;max-height:min(192px,calc(100dvh - 40px));overflow:auto}\n.o{z-index:1}.g{background:var(--s);padding:8px}\n.h{position:absolute;inset:0 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:4px;height:28px;padding:0 6px;border-bottom:1px solid var(--i1)}\n.i{display:grid;place-items:center;width:20px;min-width:0;height:20px;padding:0;border-radius:5px;color:var(--i5)}\n.i:hover{background:color-mix(in oklab,var(--i9) 6%,transparent);color:var(--i9)}\n.x,.k{position:absolute;z-index:2;background:var(--s)}\n.x{width:min(208px,calc(100vw - 16px));padding:4px}\n.x button,.l li button{display:block;width:100%;height:auto;padding:6px 8px;border-radius:5px;text-align:left;color:var(--i7)}\n.x button{font-size:11px}\n.x button:hover,.k button:hover{background:var(--i2)}\n.x .r{color:var(--d)}.x .r:hover{background:var(--dh)}\n.k{width:min(192px,calc(100vw - 16px));padding:12px}\n.k div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}\n.k button{height:auto;padding:4px 8px;border-radius:5px;font-size:11px}\n.k .r{background:#dc2626;color:#fff}.k .r:hover{background:#b91c1c}\n.m{max-height:min(300px,calc(100dvh - 220px));overflow:auto;padding-bottom:4px}\n.n{display:flex;justify-content:space-between;font-size:11px;color:var(--i5)}\n.n b{font-weight:500;color:var(--i7)}\n.y+.y{margin-top:12px}.m+.c{margin-top:8px}\n.z,.c{position:relative}\n.z>.i{position:absolute;right:0;top:2px;opacity:0}\n.y:hover .i,.z .i:focus-visible,.z [aria-expanded=true]{opacity:1}\n.y p{margin:2px 0 0;padding-right:24px;white-space:pre-wrap;overflow-wrap:anywhere}\n.q p{padding:0}\n.q small{display:block;margin-top:4px;color:var(--i5);font-size:11px}\ntextarea{appearance:none;-webkit-appearance:none;display:block;width:100%;height:34px;resize:none;overflow:hidden;overflow-wrap:anywhere;padding:6px 36px 6px 8px;border:1px solid var(--i2);border-radius:5px;background:none;box-shadow:none;color:inherit;caret-color:var(--a);font:inherit;font-size:13px;line-height:20px;outline:none}\ntextarea:focus,textarea:focus-visible{border-color:var(--a);outline:none;box-shadow:none}\n.e textarea{padding:6px 8px 32px}\n.c button{position:absolute;right:6px;top:5px;display:grid;place-items:center;width:24px;min-width:0;height:24px;padding:0;border-radius:50%;background:var(--a);color:#fff}\n.e button{top:auto;bottom:6px}\n.c button:disabled{opacity:.4;cursor:default}\n.t{z-index:9;max-width:calc(100vw - 16px);padding:4px 8px;border-radius:4px;background:var(--tb);color:#fff;font-size:11px;pointer-events:auto;user-select:none}\n.t kbd{font:inherit;opacity:.6;margin-left:4px;white-space:nowrap}\n.t dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:6px 0 2px}\n.t dd{margin:0;text-align:end}.t dl kbd{margin:0}\n.t p{margin:6px 0 2px;max-width:240px;opacity:.8}\n.w{position:absolute;left:50%;bottom:16px;translate:-50%;display:flex;align-items:center;gap:2px;padding:4px;border-radius:10px;white-space:nowrap}\n.w button{display:grid;place-items:center;width:28px;height:28px;padding:0}\n.w button:hover,.w [aria-pressed=true]{background:#8883}\n.w span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n.l{position:absolute;left:50%;bottom:60px;translate:-50%;display:flex;flex-direction:column;width:min(288px,calc(100vw - 16px));max-height:min(360px,calc(100dvh - 84px));padding:4px;background:var(--s)}\n.f{display:flex;gap:2px;padding:2px 4px 4px}\n.f button{height:24px;font-size:11px;color:var(--i5);text-transform:capitalize}\n.f [data-a=copy]{display:grid;place-items:center;width:24px;min-width:0;margin-left:auto;padding:0}.f [data-a=copy]:hover{background:var(--i1);color:var(--i9)}.f [data-a=copy]:disabled{opacity:.4;background:none}\n.f [aria-pressed=true],.l li button:hover,.l [aria-current]{background:var(--i1);color:var(--i9)}\n.l ul{margin:0;padding:0;list-style:none;overflow:auto}\n.l li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}\n.l small,.l p{color:var(--i5);font-size:11px}\n.l p{margin:0;padding:20px 12px;text-align:center}\n.l input{margin:0 4px 4px;height:28px;padding:0 8px;border:1px solid var(--i2);border-radius:5px;background:none;color:inherit;font:inherit;outline:0}\n.l input:focus{border-color:var(--a)}\n.u{display:flex;justify-content:flex-end;margin-top:4px;padding-top:4px;border-top:1px solid var(--i1)}\n.u button{font-size:11px;color:var(--d)}.u [data-a=all]{color:var(--i7);margin-right:auto}.u button:disabled{opacity:.4}\n@media(forced-colors:active){textarea:focus{border-color:Highlight}}`,ot=(n,a=14)=>`<svg width=${a} height=${a} viewBox=\"0 0 16 16\" fill=none stroke=currentColor stroke-width=1.3 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${n}</svg>`,te='<rect x=5.5 y=5.5 width=8 height=8 rx=1.5 /><path d=\"M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5\"/>',eo='<path d=\"m3.5 8.5 3 3 6-7\"/>',qe=n=>`<button type=button class=i data-a=more data-tip=More aria-label=\"${n}\" aria-expanded=false>${ot('<path d=\"M3 8h0m5 0h0m5 0h0\" stroke-width=2.2 />',12)}</button>`,ee=(n,a)=>`<div class=c><textarea rows=1 placeholder=\"${n}\" aria-label=\"${a}\"></textarea><button type=button data-a=send data-tip=\"${a}\" data-nl aria-label=\"${a}\" disabled>${ot('<path d=\"M8 13V3M4.3 6.7 8 3l3.7 3.7\"/>')}</button></div>`,Le=n=>`${n} ${n==1?\"reply\":\"replies\"}`,oo=n=>{let a=(Date.now()-n)/6e4|0,i=a/60|0,c=i<24?i:i/24|0;return a<1?\"just now\":a<60?a+\" min ago\":`${c} ${i<24?\"hour\":\"day\"}${c==1?\"\":\"s\"} ago`},ze=({text:n,createdAt:a,author:i},c)=>`<div class=y><div class=n><b>${G(i||\"You\")}</b>${a?`<time>${oo(a)}</time>`:\"\"}</div>${c==null?`<p>${G(n)}</p>`:`<div class=z data-i=${c}><p>${G(n)}</p>${qe(\"Message actions\")}</div>`}</div>`;function oe({trigger:n,within:a,shortcut:i=\"m\",storageKey:c=\"neueface-annotate\",author:s,store:m,toolbar:v=!0,accentColor:k,onChange:$,onToggle:T}={}){i&&=i.toLowerCase();let h=m||Jt({storageKey:c,author:s}),j=/Mac|iP/.test(navigator.platform),M=j?\"\\u2318\":\"Ctrl+\",H=j?\"\\u21E7\\u2318\":\"Ctrl+Shift+\",Y=j?\"\\u21E7Enter\":\"Shift+Enter\",u=j?\"\\u232B\":\"Backspace\",x=i&&(i==\" \"?\"Space\":i.toUpperCase()),d=t=>t.map(([o,e])=>`<dt>${o}<dd><kbd>${G(e)}</kbd>`).join(\"\"),y=d([...x?[[\"Toggle annotate mode\",x]]:[],[\"Comment on focused element\",\"Enter\"],[\"Send\",\"Enter\"],[\"New line\",Y],[\"Copy for agent\",M+\"K\"],[\"Resolve all\",H+\"K\"],[\"Undo\",M+\"Z\"],[\"Redo\",H+\"Z\"],[\"Delete open thread\",u],[\"Close, then exit\",\"Esc\"]]),r=(t,o,e,l,f)=>`<button type=button data-a=${t} data-tip=\"${e}\"${l?` data-keys=\"${G(l)}\"`:\"\"} aria-label=\"${e}\"${f==null?\"\":` aria-pressed=${!!f}`}>${o}</button>`,C=[],E=[],B=[],ht=\"\",W=\"open\",D,V,b,g,R,X,L,q,N,nt,Q,A,mt,Ct,at,S,U,dt,z,St,gt,Pt,ne,xt,ae=location.href,Re=h.subscribe((t,o)=>{o==\"undo\"&&(b=null),(o==\"user\"||o==\"undo\")&&$?.(t),Z()}),Tt=()=>C.find(t=>t.id==g),K=t=>t&&t.focus({preventScroll:!0}),bt=()=>S.querySelector(\".x\"),jt=()=>S.querySelector(\".k\"),st=Qt({threads:()=>C,onFrame:Ke}),lt=t=>st.wake(t),pt=t=>{A&&(dt.firstChild.textContent=t,clearTimeout(Pt),Pt=setTimeout(()=>dt.firstChild.textContent=\"\",1600))},re=async t=>await Nt(t,D?A.shadowRoot:$t.body)||(pt(\"Couldn\\u2019t copy\"),!1),ie=(t=h.resolveAll())=>t&&pt(`Resolved ${t}`),se=t=>{h.remove(g,t),pt(`Deleted \\xB7 ${M}Z to undo`)};function Z(){if(!A)return;_(),E=D?h.onPage():[];let t=E.filter(p=>W==\"all\"||p.status==W),o=E.filter(p=>p.status==\"open\"),e=p=>o.indexOf(p)+1||\"\\u2713\";C=E.filter(p=>p.id==g||t.includes(p));let l=Tt();l||(g=null);let f=JSON.stringify(C.map(p=>[p.id,p.status,p.id==g,e(p)]));if(f!=ne&&(ne=f,Ct.innerHTML=C.map(p=>`<button type=button class=\"p${p.status==\"open\"?\"\":\" v\"}\" data-id=\"${G(p.id)}\" aria-label=\"${p.status==\"open\"?\"Comment \"+e(p):\"Resolved comment\"}\" aria-expanded=${p.id==g}>${e(p)}</button>`).join(\"\"),xt=[...Ct.children]),!b){L=null;let p=l&&S.dataset.thread==l.id&&S.querySelector(\":scope>.c textarea\").value,w=l?.status==\"resolved\",P=w?\"Reopen\":\"Mark as resolved\";S.dataset.thread=l?.id||\"\",S.className=\"o\",S.hidden=!l,S.innerHTML=l?`<div class=h>${qe(\"Comment actions\")}<button type=button class=i data-a=res data-tip=\"${P}\" aria-label=\"${P}\" aria-pressed=${w}>${ot(`<circle cx=8 cy=8 r=5.5${w?\" fill=currentColor\":\"\"} /><path d=\"m5.2 8 1.8 1.8 3.8-4\"${w?\" style=stroke:var(--r)\":\"\"} />`)}</button><button type=button class=i data-a=close data-tip=Close data-keys=Esc aria-label=Close>${ot('<path d=\"m4 4 8 8m0-8-8 8\"/>')}</button></div><div class=m>${l.messages.map(ze).join(\"\")}</div>${ee(\"Reply\\u2026\",\"Send reply\")}<div class=x role=menu hidden><button type=button data-a=selector>Copy selector</button><button type=button data-a=edit data-m>Edit</button><button type=button class=r data-a=ask data-tip=\"Delete thread\" data-keys=\"${u}\">Delete</button><button type=button class=r data-a=ask data-m>Delete</button></div><div class=k role=dialog aria-label=Delete hidden><span></span><div><button type=button data-a=no>No</button><button type=button class=r data-a=del>Yes</button></div></div>`:\"\";let O=S.querySelector(\"textarea\");p&&(O.value=p,Bt(O)),K(O)}(l||b||!C.some(p=>p.id==R))&&Wt(),le(),dt.hidden=!D||!v,dt.querySelector(\"[data-a=list]\").setAttribute(\"aria-pressed\",!!q),lt()}function le(){if(U.hidden=!q,!q)return;let t=it(),o=ht.trim().toLowerCase();B=h.comments.filter(e=>(W==\"all\"||e.status==W)&&(!o||[e.target.selector,...e.messages.map(l=>l.text)].join(`\n`).toLowerCase().includes(o))).sort((e,l)=>l.updatedAt-e.updatedAt);for(let e of U.firstChild.querySelectorAll(\"[data-f]\"))e.setAttribute(\"aria-pressed\",e.dataset.f==W);U.firstChild.lastChild.disabled=!h.open().length,U.lastChild.lastChild.disabled=!B.length,U.lastChild.firstChild.disabled=!h.open().length,U.children[2].innerHTML=B.length?B.map(e=>{let l=it(e.target.url??t)==t,f=e.messages.length-1,p=[f&&Le(f),e.status==\"open\"||\"Resolved\",l?!st.element(e)&&\"Not found on page\":e.target.url.replace(location.origin,\"\")];return`<li><button type=button data-id=\"${G(e.id)}\" data-go${e.id==g?\" aria-current=true\":\"\"}><b>${l&&e.status==\"open\"?E.filter(w=>w.status==\"open\").indexOf(e)+1+\". \":\"\"}${G(e.messages[0].text)}</b><small>${G(p.filter(w=>w&&w!==!0).join(\" \\xB7 \"))}</small></button>`}).join(\"\"):`<li><p>No ${o?\"matching\":W==\"all\"?\"\":W} comments</p>`}let Ne=(t,o,e)=>{g=null,b={el:t,kb:e,target:Zt(t,o)},Z(),S.hidden=!1,S.className=\"o g\",S.innerHTML=ee(\"Leave a comment\",\"Send comment\"),K(S.querySelector(\"textarea\"))},Ot=()=>{let t=b?.kb&&b.el;b=null,Z(),K(t)},Kt=()=>{let t=C.findIndex(o=>o.id==g);g=null,Z(),K(xt[t])},ce=t=>{let o=t.value.trim();if(!o)return;let e=t.closest(\".z\");if(e)return h.edit(g,+e.dataset.i,o);if(!b)return t.value=\"\",h.reply(g,o);let{el:l,kb:f,target:p}=b;b=null,h.add(p,o),f&&K(l)},Bt=t=>{let o=t.parentElement;o.lastChild.disabled=!t.value.trim(),o.classList.remove(\"e\"),t.style.height=\"auto\";let e=t.scrollHeight;o.classList.toggle(\"e\",e>34),t.style.height=Math.min(e>34?t.scrollHeight:34,128)+\"px\",t.style.overflowY=e>128?\"auto\":\"hidden\",lt(0)};function Wt(t){if(clearTimeout(X),R==t)return;R=t;let o=t&&C.find(l=>l.id==t),e=o&&o.messages.length-1;at.hidden=!o,o&&(at.innerHTML=ze(o.messages[0])+(e?`<small>${Le(e)}</small>`:\"\")),lt(0)}let rt=t=>{bt().hidden=!0,L?.setAttribute(\"aria-expanded\",!1),t&&K(L)},He=t=>{let o=bt();if(t==L&&!o.hidden)return rt(1);rt(),L=t;let e=!!t.closest(\".z\");for(let l of o.children)l.hidden=l.hasAttribute(\"data-m\")!=e;o.hidden=!1,t.setAttribute(\"aria-expanded\",!0),K(o.querySelector(\":not([hidden])\")),lt(0)},de=()=>L?.closest(\".z\")?.dataset.i,Et=t=>{let o=jt();if(rt(),o.hidden=!t,!t)return K(L);o.firstChild.textContent=`Delete this ${de()==null?\"comment\":\"message\"}?`,K(o.querySelector(\"button\")),lt(0)},pe=t=>{let o=t.parentElement;t.remove();for(let e of o.children)e.hidden=!1;K(o.lastChild)},Pe=()=>{let t=L.closest(\".z\"),o=S.querySelector(\".z .c\");rt(),o&&pe(o);for(let l of t.children)l.hidden=!0;t.insertAdjacentHTML(\"beforeend\",ee(\"Edit comment\",\"Save edit\"));let e=t.querySelector(\"textarea\");e.value=t.firstChild.textContent,Bt(e),K(e)},_=()=>{clearTimeout(nt),N&&(N.removeAttribute(\"aria-describedby\"),Q&&N.setAttribute(\"aria-pressed\",!1),N=Q=null,z.hidden=!0)},Vt=t=>{if(!t.isConnected||t.disabled)return _();let{tip:o,keys:e}=t.dataset;z.innerHTML=t.dataset.a==\"shortcuts\"?`Keyboard shortcuts<dl>${y}</dl><p>Toggle, undo, redo and delete work outside text fields.</p>`:t.hasAttribute(\"data-nl\")?`<dl>${d([[o,\"Enter\"],[\"New line\",Y]])}</dl>`:o+(e?`<kbd>${G(e)}</kbd>`:\"\"),t.setAttribute(\"aria-describedby\",\"t\"),z.hidden=!1,ue()},ue=(t=N.getBoundingClientRect(),o=z.offsetWidth,e=z.offsetHeight,l=innerWidth,f=innerHeight)=>{let p=t.top-e-8;t.width?Mt(z,ft(t.left+(t.width-o)/2,8,l-o-8),ft(p>=8?p:t.bottom+8,8,f-e-8)):_()},fe=t=>t.closest?.(\"[data-tip]:not(:disabled)\"),je=t=>{let o=t.target,e=t.type==\"pointerover\",l=o.closest?.(\".p\");if(e&&l&&!g&&!b?Wt(l.dataset.id):at.contains(o)&&clearTimeout(X),z.contains(o))return clearTimeout(nt);let f=fe(o);if(!f||Q&&e)return;if(f==N&&!z.hidden)return clearTimeout(nt);let p=!z.hidden||!e;_(),N=f,p?Vt(f):nt=setTimeout(()=>Vt(f),800)},Oe=t=>{let o=t.target,e=t.relatedTarget,l=t.type==\"pointerout\",f=o.closest?.(\".p,.q\");if(l&&R&&f&&!f.contains(e)&&(clearTimeout(X),X=setTimeout(Wt,120)),!(!N||fe(o)!=N&&!z.contains(o)||N.contains(e)||z.contains(e))){if(!l||z.hidden)return _();Q||(clearTimeout(nt),nt=setTimeout(_,150))}},ct=(t,o,e)=>{t[o]!=e&&(t[o]=e,gt=1)},Mt=(t,o,e,l,f,p=t.style)=>{(t._x!==o||t._y!==e)&&(p.translate=`${t._x=o}px ${t._y=e}px`,gt=1),l!=null&&(t._w!==l||t._h!==f)&&(p.width=(t._w=l)+\"px\",p.height=(t._h=f)+\"px\",gt=1)},he=(t,o)=>t?[t.left+t.width*(o?.x??1),t.top+t.height*(o?.y??0)]:[],me=(t,[o,e],l,f,p,w)=>{let P=o+16,O=e-12;P+l>p-8&&(o-16-l>=8?P=o-16-l:t==S&&b&&(O=e+16+f<=w-8?e+16:e-16-f>=8?e-16-f:O)),ct(t.style,\"left\",ft(P,8,p-l-8)+\"px\"),ct(t.style,\"top\",ft(O,8,w-f-8)+\"px\")};function Ke(t,o){gt=0,location.href!=ae&&(ae=location.href,b=g=null,Z()),b&&!b.el.isConnected&&Ot();let e=b?b.el:!g&&!R&&V?.isConnected&&V,l=e&&ut(e),f=b||Tt(),p=f&&(b?b.el:st.element(f)),w=f&&(p?ut(p):f.target.rect),P=w&&S.offsetWidth,O=w&&S.offsetHeight,I=L&&S.querySelector(\".x:not([hidden]),.k:not([hidden])\"),ye=I&&I.offsetWidth,Ft=I&&I.offsetHeight,Yt=I&&L.getBoundingClientRect(),we=I&&S.getBoundingClientRect(),Dt=R&&C.find(F=>F.id==R),ke=Dt&&st.element(Dt),vt=ke&&ut(ke),Ve=vt&&at.offsetWidth,_e=vt&&at.offsetHeight,Lt=!z.hidden&&N.getBoundingClientRect(),Ie=Lt&&z.offsetWidth,Fe=Lt&&z.offsetHeight,zt=innerWidth,yt=innerHeight,$e=scrollX,Ce=scrollY;if(ct(mt,\"hidden\",!l),l&&Mt(mt,l.left,l.top,l.width,l.height),o){Mt(Ct,-$e,-Ce);for(let F=0;F<t.length&&F<xt.length;F++){let{x:qt,y:wt,visible:kt}=t[F];ct(xt[F],\"hidden\",!kt),kt&&Mt(xt[F],Math.round(qt+$e)-12,Math.round(wt+Ce)-12)}}if(w&&me(S,he(w,f.target.anchor),P,O,zt,yt),I){let F=parseFloat(S.style.left)||0,qt=parseFloat(S.style.top)||0,wt=qt+Yt.bottom-we.top+4,kt=wt-Yt.height-8-Ft;ct(I.style,\"left\",ft(F+Yt.right-we.left-ye,8,zt-ye-8)-F+\"px\"),ct(I.style,\"top\",ft(wt+Ft>yt-8&&kt>=8?kt:wt,8,yt-Ft-8)-qt+\"px\")}return Dt&&(ct(at,\"hidden\",!vt),vt&&me(at,he(vt,Dt.target.anchor),Ve,_e,zt,yt)),Lt&&ue(Lt,Ie,Fe,zt,yt),gt}let ge=t=>(St?.isConnected||(St=typeof n==\"string\"?$t.querySelector(n):n),!!St&&t.composedPath().includes(St)),At=t=>{t.preventDefault(),t.stopImmediatePropagation()},Be=t=>{for(;t;t=t.parentElement||t.getRootNode?.().host||t.ownerDocument?.defaultView?.frameElement)if(t.matches?.(a))return!0},We=t=>a&&!b&&!g&&!Be(t.composedPath()[0]),xe=Gt({ignore:t=>ge(t)||We(t),onKeyDown:_t,onHover(t){b||(V=t),lt(0)},onPick(t,o,e){if(e.type==\"keydown\"&&(b||g))return!1;if(_(),b)return S.querySelector(\"textarea\").value.trim()||Ot();if(g)return jt().hidden?bt().hidden?Kt():rt(1):Et();t&&Ne(t,o,e.type==\"keydown\")}}),be=t=>{if(ge(t))return t.preventDefault(),tt(!D);if(!D||!t.composedPath().includes(A))return;let o=t.composedPath()[0],e=o.closest(\"[data-a],[data-id],[data-f]\"),{a:l,id:f,f:p}=e?.dataset||{};if(l==\"shortcuts\"){let w=Q;_(),w||(N=e,Q=1,e.setAttribute(\"aria-pressed\",!0),Vt(e));return}if(!z.contains(o)){if(_(),g&&l!=\"more\"&&!e?.closest(\".x\")&&!bt().hidden&&rt(),p)return W=p,Z();if(f){let w=e.hasAttribute(\"data-go\"),P=h.comments.find(I=>I.id==f),O=w&&P?.target.url;return O&&it(O)!=it()?location.assign(O):(b=null,g=g==f&&!w?null:f,w&&P&&st.element(P)?.scrollIntoView({block:\"nearest\"}),Z())}({copy:It,all:()=>ie(),done:()=>tt(!1),close:Kt,list:()=>ve(),clear:(w=h.removeMany(B.map(P=>P.id)))=>w&&pt(`Deleted ${w} \\xB7 ${M}Z to undo`),send:()=>ce(e.previousSibling),more:()=>He(e),edit:Pe,selector:async()=>{await re(Tt().target.selector)&&pt(\"Copied selector\"),rt(1)},ask:()=>Et(1),no:()=>Et(),del:()=>se(de()),res:()=>h.setStatus(g,Tt().status==\"open\"?\"resolved\":\"open\")})[l]?.()}};function _t(t){let o=$t.activeElement;for(let w;w=o?.shadowRoot?.activeElement||o?.contentDocument?.activeElement;)o=w;let e=o?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(o?.tagName),l=t.metaKey||t.ctrlKey,f=t.key.toLowerCase(),p=t.composedPath()[0];if(f==\"k\"&&l&&!t.altKey&&h.comments.length)return At(t),t.shiftKey?ie():It();if(f==\"enter\"&&!t.shiftKey&&!t.isComposing&&A&&p.getRootNode()==A.shadowRoot&&p.localName==\"textarea\")return t.preventDefault(),ce(p);if(f==i&&!l&&!t.altKey&&!e)return t.preventDefault(),tt(!D);if(f==\"escape\"&&D){if(At(t),Q)return _();_();let w=S.querySelector(\".z .c\");return g&&!jt().hidden?Et():g&&!bt().hidden?rt(1):w?pe(w):b?Ot():g?Kt():q?(q=0,Z()):tt(!1)}if(!(!D||e)){if(l&&f==\"z\")return At(t),t.shiftKey?h.redo():h.undo();g&&!l&&(f==\"backspace\"||f==\"delete\")&&(At(t),se())}}addEventListener(\"keydown\",_t,!0),addEventListener(\"click\",be,!0);function tt(t){if(t!=!!D){if(D=t,!A){A=$t.createElement(\"neueface-annotate\"),A.setAttribute(\"data-annotate-ui\",\"\"),A.style.cssText=\"position:fixed;inset:0;contain:strict;pointer-events:none;z-index:2147483600\",k!=null&&A.style.setProperty(\"--accent\",k);let o=A.attachShadow({mode:\"open\"});o.innerHTML=`<style>${to}</style><div class=R><div class=b hidden></div><div></div><div class=q hidden></div><div class=o role=dialog aria-label=Comment hidden></div><div class=l part=list role=dialog aria-label=Comments hidden></div><div class=w part=toolbar role=toolbar hidden></div><div class=t id=t role=tooltip hidden></div></div>`,[mt,Ct,at,S,U,dt,z]=o.lastChild.children,S.oninput=e=>Bt(e.target),S.addEventListener(\"scroll\",()=>lt(0),!0);for(let e of[\"pointerover\",\"focusin\"])o.addEventListener(e,je,!0);for(let e of[\"pointerout\",\"focusout\"])o.addEventListener(e,Oe,!0);U.innerHTML=`<div class=f role=group aria-label=Show>${[\"open\",\"resolved\",\"all\"].map(e=>`<button type=button data-f=${e}>${e}</button>`).join(\"\")}<button type=button data-a=copy data-tip=\"Copy for agent\" data-keys=\"${M}K\" aria-label=\"Copy for agent\">${ot(te)}</button></div><input type=search placeholder=\"Search comments\" aria-label=\"Search comments\"><ul></ul><div class=u><button type=button data-a=all data-tip=\"Resolve all\" data-keys=\"${H}K\">Resolve all</button><button type=button data-a=clear data-tip=\"Delete all listed\">Delete all</button></div>`,U.oninput=e=>(ht=e.target.value,le()),dt.innerHTML=`<span role=status></span>${r(\"copy\",ot(te,16),\"Copy for agent\",M+\"K\")}${r(\"list\",ot('<path d=\"M3 4.5h10M3 8h10M3 11.5h6\"/>',16),\"Comments\",\"\",0)}${r(\"shortcuts\",ot('<rect x=1.5 y=3.5 width=13 height=9 rx=2 /><path d=\"M4.5 6.5h0m3.5 0h0m3.5 0h0M5 9.5h6\"/>',16),\"Keyboard shortcuts\",\"\",0)}${r(\"done\",ot('<path d=\"m4 4 8 8m0-8-8 8\"/>',16),\"Done\",x?\"Esc / \"+x:\"Esc\")}`}t?$t.body.append(A):A.remove(),V=b=g=q=null,t?(xe.start(),st.start()):(xe.stop(),st.stop()),Z(),T?.(t)}}function ve(t=!q){t&&tt(!0),A&&(q=t,Z(),t&&K(U.querySelector(\"input\")))}async function It(){let t=h.open().length,o=t&&await re(h.format());if(o){pt(`Copied ${t}`);for(let e of A?.shadowRoot.querySelectorAll(\"[data-a=copy] svg\")||[])e.innerHTML=eo,clearTimeout(e._t),e._t=setTimeout(()=>e.innerHTML=te,1200)}return!!o}return{store:h,enable:()=>tt(!0),disable:()=>tt(!1),toggle:()=>tt(!D),get enabled(){return!!D},toggleList:t=>ve(t),get listOpen(){return!!q},getComments:()=>structuredClone(h.comments),setComments:t=>h.set(t),clear:()=>h.clear(),copy:It,format:()=>h.format(),destroy(){tt(!1),removeEventListener(\"keydown\",_t,!0),removeEventListener(\"click\",be,!0),Re(),m||h.destroy(),clearTimeout(Pt)}}}var Ht={...document.currentScript?.dataset};for(let n in Ht)Ht[n]==\"false\"&&(Ht[n]=!1);globalThis.annotate=oe(Ht);return Ge(no);})();\n/*! @neueface/annotate · Copyright (c) 2026 Julien Thibeaut · MIT License: https://github.com/neueface/annotate/blob/main/LICENSE */\n"], { type: 'text/javascript' }))
+    s.dataset.trigger = '.tc-comment'
+    s.dataset.within = '.tc-frame'
+    s.dataset.toolbar = 'false'
+    s.dataset.storageKey = 'taste:' + location.pathname.split('/').slice(-2).join('/') // per page
+    // comment mode (and so the pins) stays on across reloads and versions, for this tab
+    s.onload = () => {
+      try { if (sessionStorage.getItem('taste-comment')) window.annotate.enable() } catch {}
+      window.annotate?.store.subscribe(() => sync())
+      sync()
+    }
+    document.head.append(s)
+  })
+
+  function mount(host, tpl) {
+    const root = host.attachShadow({ mode: 'open' })
+    const content = tpl.content.cloneNode(true)
+    content.querySelectorAll('script').forEach((s) => s.remove())
+    root.append(content)
+    const fn = setups.get(tpl.id)
+    if (!fn) return null
+    try {
+      const out = fn(root)
+      return typeof out === 'function' ? out : null
+    } catch (err) {
+      console.error(`taste: setup for "${tpl.id}" failed`, err)
+      return null
+    }
+  }
+
+  function renderSolo(tpl) {
+    if (!tpl) {
+      document.body.textContent = 'No item with that id.'
+      return
+    }
+    document.documentElement.style.overflow = 'auto'
+    document.body.style.cssText = 'overflow:auto;background:transparent'
+    const frame = document.createElement('div')
+    frame.className = 'tc-frame'
+    frame.style.cssText = `display:flex;flex-direction:column;width:${num(tpl.dataset.w, 640)}px;${tpl.dataset.h ? `height:${num(tpl.dataset.h)}px;` : ''}box-shadow:none`
+    const host = document.createElement('div')
+    host.className = 'tc-preview'
+    frame.append(host)
+    document.body.append(frame)
+    mount(host, tpl)
+    if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
+  }
+
+  function start(templates) {
+    // one view per canvas folder, shared by its versions: going from v3 to v4 keeps the camera
+    // and positions per version: moving a piece in v3 leaves v4 as it was; a version not arranged
+    // yet starts from the closest earlier one that was
+    const key = `taste-canvas:v2:${location.pathname.replace(/[^/]*$/, '')}`
+    const posKey = `taste-canvas:pos:${location.pathname}`
+    const ids = new Set()
+    const items = []
+    for (const tpl of templates) {
+      if (!tpl.id || ids.has(tpl.id)) {
+        console.warn('taste: every item needs a unique id; skipped', tpl)
+        continue
+      }
+      ids.add(tpl.id)
+      items.push({ tpl, id: tpl.id, name: tpl.dataset.name, w: clamp(num(tpl.dataset.w, 640), 40, 8000), h: tpl.dataset.h ? clamp(num(tpl.dataset.h), 40, 20000) : null, x: 0, y: 0, el: null, mh: 0 })
+    }
+
+    // positions from source, else packed into rows in source order (earlier items never move).
+    // Heights are guessed now and packed again from real heights once the pieces have rendered.
+    for (const it of items) {
+      const sx = it.tpl.dataset.x
+      const sy = it.tpl.dataset.y
+      if (sx != null && sy != null && finite(+sx) && finite(+sy)) {
+        it.x = +sx
+        it.y = +sy
+      } else it.auto = true
+    }
+    // A piece new since the layout was saved goes below the others, never on top of one.
+    // The rest pack like a wall, in order: each piece takes the highest free spot, so short and
+    // tall pieces fit together, in a block about as wide as a screen is to its height.
+    const height = (it) => it.h ?? (it.mh || 480)
+    const pack = () => {
+      const auto = items.filter((it) => it.auto)
+      if (!auto.length) return
+      let top = 0
+      for (const it of items) if (!it.auto) top = Math.max(top, it.y + height(it) + GAP_Y)
+      const area = auto.reduce((sum, it) => sum + (it.w + GAP_X) * (height(it) + GAP_Y), 0)
+      const row = Math.min(ROW, Math.max(Math.sqrt(area * 1.6), ...auto.map((it) => it.w)))
+      let sky = [{ x0: 0, x1: Infinity, y: top }] // the lowest free y across x
+      for (const it of auto) {
+        let best = null
+        for (const seg of sky) {
+          const x = seg.x0
+          if (x > 0 && x + it.w > row) continue
+          const y = Math.max(...sky.filter((s) => s.x1 > x && s.x0 < x + it.w).map((s) => s.y))
+          if (!best || y < best.y || (y === best.y && x < best.x)) best = { x, y }
+        }
+        it.x = best.x
+        it.y = best.y
+        if (it.el) place(it)
+        const x0 = best.x
+        const x1 = best.x + it.w + GAP_X
+        const y = best.y + height(it) + GAP_Y
+        const next = []
+        for (const s of sky) {
+          if (s.x1 <= x0 || s.x0 >= x1) next.push(s)
+          else {
+            if (s.x0 < x0) next.push({ x0: s.x0, x1: x0, y: s.y })
+            if (s.x1 > x1) next.push({ x0: x1, x1: s.x1, y: s.y })
+          }
+        }
+        next.push({ x0, x1, y })
+        sky = next.sort((a, b) => a.x0 - b.x0)
+      }
+    }
+    pack()
+
+    // saved layout: camera, and positions for current ids only
+    let saved = null
+    let pos = null
+    try {
+      const doc = JSON.parse(localStorage.getItem(key))
+      if (doc && doc.v === 2) saved = doc
+      pos = JSON.parse(localStorage.getItem(posKey))
+      const m = location.pathname.match(/^(.*\/v)(\d+)\.html$/)
+      for (let n = m ? +m[2] : 0; !pos && n > 1; ) pos = JSON.parse(localStorage.getItem(`taste-canvas:pos:${m[1]}${--n}.html`))
+    } catch {}
+    if (pos && typeof pos === 'object') {
+      for (const it of items) {
+        const p = pos[it.id]
+        if (Array.isArray(p) && finite(p[0]) && finite(p[1])) {
+          it.x = p[0]
+          it.y = p[1]
+          it.auto = false
+          it.moved = true
+        }
+      }
+    }
+    pack()
+    const cam = { x: 40, y: 72, z: 1 }
+    const savedCam = saved && saved.cam && finite(saved.cam.x) && finite(saved.cam.y) && finite(saved.cam.z, MAX_Z) && saved.cam.z >= MIN_Z
+    if (savedCam) Object.assign(cam, { x: saved.cam.x, y: saved.cam.y, z: saved.cam.z })
+
+    // DOM
+    const viewport = document.createElement('div')
+    viewport.className = 'tc-viewport'
+    viewport.tabIndex = 0
+    viewport.setAttribute('aria-label', 'Canvas. Arrow keys pan, plus and minus zoom, 1 fits all, 0 resets the view. Drag empty space, Space-drag or middle-drag to pan.')
+    const world = document.createElement('div')
+    world.className = 'tc-world'
+    viewport.append(world)
+    document.body.append(viewport) // in the page before pieces mount: a setup can measure its root
+    const live = document.createElement('div')
+    live.className = 'tc-sr'
+    live.setAttribute('aria-live', 'polite')
+    const help = document.createElement('div')
+    help.className = 'tc-sr'
+    help.id = 'tc-move-help'
+    help.textContent = 'Arrow keys move the item; hold Shift to move further.'
+    const handleSvg = '<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"/><circle cx="7.5" cy="2.5" r="1.3"/><circle cx="2.5" cy="7" r="1.3"/><circle cx="7.5" cy="7" r="1.3"/><circle cx="2.5" cy="11.5" r="1.3"/><circle cx="7.5" cy="11.5" r="1.3"/></g></svg>'
+
+    for (const it of items) {
+      const el = document.createElement('section')
+      el.className = 'tc-item'
+      el.dataset.id = it.id
+      el.style.setProperty('--w', it.w + 'px') // a label never runs past its item, at any zoom
+      el.setAttribute('aria-label', it.name)
+      const bar = document.createElement('div')
+      bar.className = 'tc-bar'
+      const name = document.createElement('button')
+      name.className = 'tc-name'
+      name.type = 'button'
+      name.textContent = it.name
+      name.title = `${it.name} · click to copy`
+      name.setAttribute('aria-label', `${it.name}. Copy name`)
+      const handle = document.createElement('button')
+      handle.className = 'tc-handle'
+      handle.type = 'button'
+      handle.innerHTML = handleSvg
+      handle.title = 'Move'
+      handle.setAttribute('aria-label', `Move ${it.name}`)
+      handle.setAttribute('aria-describedby', help.id)
+      bar.append(name, handle)
+      const frame = document.createElement('div')
+      frame.className = 'tc-frame'
+      frame.style.width = it.w + 'px'
+      if (it.h) frame.style.height = it.h + 'px'
+      const host = document.createElement('div')
+      host.className = 'tc-preview'
+      frame.append(host)
+      el.append(bar, frame)
+      world.append(el)
+      Object.assign(it, { el, frame, label: name, handle })
+      place(it)
+      it.cleanup = mount(host, it.tpl)
+      name.addEventListener('click', () => copy(it))
+      handle.addEventListener('pointerdown', (e) => startMove(e, it))
+      handle.addEventListener('keydown', (e) => keyMove(e, it))
+    }
+
+    const controls = document.createElement('div')
+    controls.className = 'tc-controls'
+    controls.setAttribute('role', 'toolbar')
+    controls.setAttribute('aria-label', 'View')
+    controls.dataset.annotateUi = '' // presses here are never comments, in comment mode too
+    const btn = (label, aria, fn) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = label
+      b.setAttribute('aria-label', aria)
+      b.title = aria
+      b.addEventListener('click', fn)
+      controls.append(b)
+      return b
+    }
+    const glyph = (b, d) => ((b.className = 'tc-icon'), (b.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`), b)
+    const sep = () => {
+      const s = document.createElement('span')
+      s.className = 'tc-sep'
+      controls.append(s)
+      return s
+    }
+    // inside refine-taste's viewer: the URL hash says where this version sits (index.html sets it),
+    // so ‹ vN › are drawn with the rest of the toolbar and nothing moves once the page is up
+    const ver = new URLSearchParams(location.hash.slice(1))
+    if (window.parent !== window && +ver.get('v') >= 1) {
+      const v = +ver.get('v')
+      const last = +ver.get('last') || v
+      const go = (n) => () => (flush(), parent.postMessage({ taste: 'go', v: n, at: location.href }, '*'))
+      const prev = glyph(btn('', 'Previous version', go(v - 1)), 'M7.5 2.5 4 6l3.5 3.5')
+      const at = btn('v' + v, `v${v} of ${last}${ver.get('note') ? ': ' + ver.get('note') : ''}`, () => {})
+      const next = glyph(btn('', 'Next version', go(v + 1)), 'm4.5 2.5 3.5 3.5-3.5 3.5')
+      prev.disabled = v <= 1
+      next.disabled = v >= last
+      at.className = 'tc-version'
+      sep()
+    }
+    glyph(btn('', 'Zoom out', () => zoomCenter(1 / 1.25)), 'M2.5 6h7')
+    const pct = btn('100%', 'Zoom to 100%', () => zoomCenter(1 / cam.z))
+    pct.className = 'tc-zoom'
+    glyph(btn('', 'Zoom in', () => zoomCenter(1.25)), 'M2.5 6h7M6 2.5v7')
+    btn('Fit', 'Fit all items', fit)
+    btn('Reset', 'Reset view', reset)
+    sep()
+    // Mesurer's comment icon and caret; the pill counts open comments, 99+ past that (the list
+    // behind the caret scrolls, filters and searches, so any number stays manageable)
+    const note = btn('', 'Comment (M)', () => {})
+    note.className = 'tc-comment tc-icon'
+    note.innerHTML = '<svg width="20" height="20" viewBox="9.4 12.5 12 12" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.38 18.46C11.38 16.29 13.2 14.52 15.37 14.52C17.54 14.52 19.31 16.29 19.31 18.46C19.31 20.63 17.54 22.39 15.37 22.39H13.28C12.23 22.39 11.38 21.54 11.38 20.49V18.46Z"/><path d="M13.95 18.46H16.79M15.37 17.04V19.88"/></svg><span class="tc-pill"></span>'
+    const all = btn('', 'All comments', () => (window.annotate?.toggleList(), sync()))
+    all.className = 'tc-icon tc-caret'
+    all.innerHTML = '<svg width="8" height="8" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>'
+    sync = () => requestAnimationFrame(() => {
+      const a = window.annotate
+      const on = !!a?.enabled
+      note.setAttribute('aria-pressed', on)
+      all.setAttribute('aria-pressed', !!a?.listOpen)
+      const n = a ? a.getComments().filter((t) => t.status === 'open').length : 0
+      note.lastChild.textContent = n > 99 ? '99+' : n || ''
+      all.setAttribute('aria-label', n ? `All comments, ${n} open` : 'All comments')
+      all.title = all.getAttribute('aria-label')
+      try { sessionStorage.setItem('taste-comment', on ? '1' : '') } catch {}
+    })
+    addEventListener('click', sync, true)
+    addEventListener('keyup', sync, true)
+    document.body.append(controls, live, help)
+
+    // measured bounds, refreshed together when any frame resizes
+    const measure = () => {
+      for (const it of items) it.mh = it.frame.offsetHeight
+    }
+    measure()
+    const ro = new ResizeObserver(() => measure())
+    for (const it of items) ro.observe(it.frame)
+
+    // camera: one transform write per frame, outside React-like state, never touching previews
+    let frameReq = 0
+    let lastZ = -1
+    const write = () => {
+      frameReq = 0
+      world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`
+      if (cam.z !== lastZ) {
+        lastZ = cam.z
+        world.style.setProperty('--inv', String(Math.max(1, 1 / cam.z)))
+        pct.textContent = Math.round(cam.z * 100) + '%'
+      }
+    }
+    const schedule = () => {
+      if (!frameReq) frameReq = requestAnimationFrame(write)
+    }
+    const setCam = (x, y, z) => {
+      z = clamp(z, MIN_Z, MAX_Z)
+      if (!finite(x) || !finite(y) || !finite(z)) return
+      cam.x = x
+      cam.y = y
+      cam.z = z
+      schedule()
+      save()
+    }
+    const pan = (dx, dy) => setCam(cam.x + dx, cam.y + dy, cam.z)
+    const zoomAt = (px, py, nz) => {
+      nz = clamp(nz, MIN_Z, MAX_Z)
+      const wx = (px - cam.x) / cam.z
+      const wy = (py - cam.y) / cam.z
+      setCam(px - wx * nz, py - wy * nz, nz)
+    }
+    function zoomCenter(f) {
+      zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, cam.z * f)
+    }
+    function bounds() {
+      let x0 = Infinity
+      let y0 = Infinity
+      let x1 = -Infinity
+      let y1 = -Infinity
+      for (const it of items) {
+                x0 = Math.min(x0, it.x)
+        y0 = Math.min(y0, it.y)
+        x1 = Math.max(x1, it.x + it.w)
+        y1 = Math.max(y1, it.y + (it.mh || it.h || 0))
+      }
+      return { x0, y0, x1, y1 }
+    }
+    function fit() {
+      if (!items.length) return reset()
+      const b = bounds()
+      const pad = 56
+      const vw = viewport.clientWidth
+      const vh = viewport.clientHeight
+      // the label row sits above each item at screen size: reserve it in screen px
+      const z = clamp(Math.min((vw - pad * 2) / (b.x1 - b.x0), (vh - pad * 2 - BAR) / (b.y1 - b.y0), 1), MIN_Z, MAX_Z)
+      const w = (b.x1 - b.x0) * z
+      const h = (b.y1 - b.y0) * z + BAR
+      setCam((vw - w) / 2 - b.x0 * z, (vh - h) / 2 + BAR - b.y0 * z, z)
+    }
+    function reset() {
+      const b = items.length ? bounds() : { x0: 0, y0: 0 }
+      setCam(40 - b.x0, 72 - b.y0, 1)
+    }
+
+    // saving: debounced, small, versioned. Moving one piece pins them all where they are
+    const pin = () => items.forEach((t) => Object.assign(t, { moved: true, auto: false }))
+    let saveTimer = 0
+    const flush = () => {
+      clearTimeout(saveTimer)
+      saveTimer = 0
+      const pos = {}
+      for (const it of items) if (it.moved) pos[it.id] = [Math.round(it.x * 100) / 100, Math.round(it.y * 100) / 100]
+      try {
+        localStorage.setItem(key, JSON.stringify({ v: 2, cam: { x: cam.x, y: cam.y, z: cam.z } }))
+        localStorage.setItem(posKey, JSON.stringify(pos))
+      } catch {}
+    }
+    function save() {
+      clearTimeout(saveTimer)
+      saveTimer = setTimeout(flush, 400)
+    }
+    addEventListener('pagehide', () => saveTimer && flush())
+
+    function place(it) {
+      it.el.style.transform = `translate(${it.x}px,${it.y}px)`
+    }
+
+    // copying a name
+    async function copy(it) {
+      if (suppressClick) return
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard')
+        await navigator.clipboard.writeText(it.name)
+        it.label.setAttribute('data-copied', '')
+        live.textContent = `Copied ${it.name}`
+        setTimeout(() => it.label.removeAttribute('data-copied'), 1200)
+      } catch {
+        it.label.classList.add('tc-select')
+        const r = document.createRange()
+        r.selectNodeContents(it.label)
+        const s = getSelection()
+        s.removeAllRanges()
+        s.addRange(r)
+        live.textContent = 'Could not copy. The name is selected; copy it with your keyboard.'
+      }
+    }
+
+    // moving an item by its handle
+    let moving = null
+    function startMove(e, it) {
+      if (e.button !== 0 || spaceHeld || panning) return
+      e.preventDefault()
+      e.stopPropagation()
+      moving = { it, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, req: 0 }
+      it.handle.setPointerCapture(e.pointerId)
+      const move = (ev) => {
+        if (!moving || ev.pointerId !== moving.id) return
+        it.x = clamp(moving.ox + (ev.clientX - moving.sx) / cam.z, -LIMIT, LIMIT)
+        it.y = clamp(moving.oy + (ev.clientY - moving.sy) / cam.z, -LIMIT, LIMIT)
+        if (!moving.req) moving.req = requestAnimationFrame(() => ((moving && (moving.req = 0)), place(it)))
+      }
+      const end = (ev) => {
+        if (ev && moving && ev.pointerId !== moving.id) return
+        it.handle.removeEventListener('pointermove', move)
+        it.handle.removeEventListener('pointerup', end)
+        it.handle.removeEventListener('pointercancel', end)
+        it.handle.removeEventListener('lostpointercapture', end)
+        if (moving && moving.req) cancelAnimationFrame(moving.req)
+        if (moving && (it.x !== moving.ox || it.y !== moving.oy)) pin()
+        place(it)
+        moving = null
+        save()
+      }
+      it.handle.addEventListener('pointermove', move)
+      it.handle.addEventListener('pointerup', end)
+      it.handle.addEventListener('pointercancel', end)
+      it.handle.addEventListener('lostpointercapture', end)
+    }
+    function keyMove(e, it) {
+      const step = e.shiftKey ? 64 : 8
+      const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key]
+      if (!d) return
+      e.preventDefault()
+      e.stopPropagation()
+      it.x = clamp(it.x + d[0] / Math.min(1, cam.z), -LIMIT, LIMIT)
+      it.y = clamp(it.y + d[1] / Math.min(1, cam.z), -LIMIT, LIMIT)
+      pin()
+      place(it)
+      reveal(it.handle)
+      save()
+    }
+
+    // gestures
+    const deepActive = () => {
+      let a = document.activeElement
+      while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement
+      return a
+    }
+    const isInteractive = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY|OPTION)$/.test(el.tagName) || el.getAttribute?.('role') === 'button')
+    let spaceHeld = false
+    let panning = null
+    let suppressClick = false
+    const touches = new Map()
+    let pinch = null
+
+    addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || e.repeat) {
+        if (e.code === 'Space' && spaceHeld) e.preventDefault()
+        return
+      }
+      if (isInteractive(deepActive())) return
+      spaceHeld = true
+      e.preventDefault()
+    })
+    const releaseKeys = () => {
+      spaceHeld = false
+    }
+    addEventListener('keyup', (e) => e.code === 'Space' && releaseKeys())
+    addEventListener('blur', () => {
+      releaseKeys()
+      endPan()
+      touches.clear()
+      pinch = null
+    })
+    document.addEventListener('visibilitychange', () => document.hidden && (releaseKeys(), endPan()))
+
+    const inFrame = (e) => !!(e.target instanceof Element && e.target.closest('.tc-frame'))
+    const onChrome = (e) => !!(e.target instanceof Element && e.target.closest('.tc-bar'))
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return touchDown(e)
+      const explicit = e.button === 1 || (e.button === 0 && spaceHeld)
+      const empty = e.button === 0 && !inFrame(e) && !onChrome(e)
+      if (!explicit && !empty) return
+      if (explicit) e.preventDefault() // no middle-click autoscroll, no text selection in previews
+      if (empty && !explicit) {
+        if (document.activeElement !== viewport) viewport.focus({ preventScroll: true })
+        e.preventDefault()
+      }
+      panning = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }
+      try {
+        viewport.setPointerCapture(e.pointerId)
+      } catch {}
+    }, true)
+    viewport.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault(), true)
+    viewport.addEventListener('auxclick', (e) => e.button === 1 && e.preventDefault(), true)
+    viewport.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return touchMove(e)
+      if (!panning || e.pointerId !== panning.id) return
+      if (Math.abs(e.clientX - panning.sx) + Math.abs(e.clientY - panning.sy) > 3) panning.moved = true
+      pan(e.clientX - panning.lx, e.clientY - panning.ly)
+      panning.lx = e.clientX
+      panning.ly = e.clientY
+    })
+    function endPan(e) {
+      if (!panning || (e && e.pointerId !== panning.id)) return
+      if (panning.moved) {
+        suppressClick = true
+        setTimeout(() => (suppressClick = false), 0)
+      }
+      try {
+        viewport.releasePointerCapture(panning.id)
+      } catch {}
+      panning = null
+    }
+    viewport.addEventListener('pointerup', (e) => (e.pointerType === 'touch' ? touchUp(e) : endPan(e)))
+    viewport.addEventListener('pointercancel', (e) => (e.pointerType === 'touch' ? touchUp(e) : endPan(e)))
+    viewport.addEventListener('lostpointercapture', (e) => e.pointerType !== 'touch' && endPan(e))
+    addEventListener('click', (e) => {
+      if (suppressClick) {
+        e.preventDefault()
+        e.stopPropagation()
+        suppressClick = false
+      }
+    }, true)
+
+    // touch: one finger on empty space pans, two fingers anywhere pan and pinch
+    function touchDown(e) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY, empty: !inFrame(e) && !onChrome(e) })
+      if (touches.size === 2) {
+        const [a, b] = [...touches.values()]
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }
+      }
+    }
+    function touchMove(e) {
+      const t = touches.get(e.pointerId)
+      if (!t) return
+      const px = t.x
+      const py = t.y
+      t.x = e.clientX
+      t.y = e.clientY
+      if (touches.size === 1 && t.empty) pan(t.x - px, t.y - py)
+      else if (touches.size === 2 && pinch) {
+        const [a, b] = [...touches.values()]
+        const d = Math.hypot(a.x - b.x, a.y - b.y)
+        const mx = (a.x + b.x) / 2
+        const my = (a.y + b.y) / 2
+        pan(mx - pinch.mx, my - pinch.my)
+        if (pinch.d > 0) zoomAt(mx, my, cam.z * (d / pinch.d))
+        pinch = { d, mx, my }
+        suppressClick = true
+        setTimeout(() => (suppressClick = false), 0)
+      }
+    }
+    function touchUp(e) {
+      touches.delete(e.pointerId)
+      if (touches.size < 2) pinch = null
+    }
+
+    // wheel: modified wheel and pinch zoom; otherwise nested scroll first, then pan
+    const canScroll = (e, dx, dy) => {
+      for (const n of e.composedPath()) {
+        if (n === viewport || !(n instanceof Element)) {
+          if (n === viewport) break
+          continue
+        }
+        const cs = getComputedStyle(n)
+        if (dy && /(auto|scroll|overlay)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) {
+          if ((dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) || (dy < 0 && n.scrollTop > 0)) return true
+        }
+        if (dx && /(auto|scroll|overlay)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1) {
+          if ((dx > 0 && n.scrollLeft + n.clientWidth < n.scrollWidth - 1) || (dx < 0 && n.scrollLeft > 0)) return true
+        }
+      }
+      return false
+    }
+    viewport.addEventListener('wheel', (e) => {
+      const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1
+      const dx = e.deltaX * k
+      const dy = e.deltaY * k
+      const r = viewport.getBoundingClientRect()
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        zoomAt(e.clientX - r.left, e.clientY - r.top, cam.z * Math.exp(-clamp(dy, -60, 60) * 0.01))
+        return
+      }
+      if (inFrame(e) && canScroll(e, Math.abs(dx) > Math.abs(dy) ? dx : 0, Math.abs(dy) >= Math.abs(dx) ? dy : 0)) return
+      e.preventDefault() // also blocks the horizontal history swipe
+      pan(-dx, -dy)
+    }, { passive: false })
+
+    // keyboard on the canvas itself
+    viewport.addEventListener('keydown', (e) => {
+      if (e.target !== viewport || e.metaKey || e.ctrlKey || e.altKey) return
+      const s = e.shiftKey ? 240 : 60
+      const map = {
+        ArrowLeft: () => pan(s, 0),
+        ArrowRight: () => pan(-s, 0),
+        ArrowUp: () => pan(0, s),
+        ArrowDown: () => pan(0, -s),
+        '+': () => zoomCenter(1.25),
+        '=': () => zoomCenter(1.25),
+        '-': () => zoomCenter(1 / 1.25),
+        _: () => zoomCenter(1 / 1.25),
+        '1': fit,
+        '!': fit,
+        '0': reset,
+      }
+      const f = map[e.key]
+      if (!f) return
+      e.preventDefault()
+      f()
+    })
+
+    // the viewport never scrolls natively; offscreen focus moves the camera instead
+    const reveal = (el) => {
+      const r = el.getBoundingClientRect()
+      const vw = viewport.clientWidth
+      const vh = viewport.clientHeight
+      const m = 48
+      let dx = 0
+      let dy = 0
+      if (r.left < m) dx = m - r.left
+      else if (r.right > vw - m) dx = Math.max(vw - m - r.right, m - r.left)
+      if (r.top < m) dy = m - r.top
+      else if (r.bottom > vh - m) dy = Math.max(vh - m - r.bottom, m - r.top)
+      if (dx || dy) pan(dx, dy)
+    }
+    viewport.addEventListener('scroll', () => {
+      viewport.scrollTop = 0
+      viewport.scrollLeft = 0
+    })
+    world.addEventListener('focusin', (e) => {
+      const t = e.composedPath()[0]
+      if (t instanceof Element && !panning && !moving) requestAnimationFrame(() => reveal(t))
+    })
+
+    // first view: hidden until the pieces are packed from their real heights, so nothing jumps
+    world.style.visibility = 'hidden'
+    write()
+    // once fonts and pieces have rendered: pack from real heights, then fit a first visit
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
+    ready.then(() =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          measure()
+          pack()
+          if (!savedCam) fit()
+          write()
+          world.style.visibility = ''
+          if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
+        })
+      )
+    )
+  }
+})()
+
+</script>
+</head>
+<body>
+<!--
+TASTE · SOLENE ATELIER (EDITORIAL LUXURY LIGHT)
+Source:   https://cdn.dribbble.com/userupload/47990227/file/8daa917a95b6f5f886dee36d6f607dd0.png · 1600x9403 · captured 2026-12-15 (source.png is the reference: not committed, remove it before sharing)
+Feels:    quiet editorial luxury on warm alabaster paper; razor-sharp 0px frames, all-caps sans pierced by copperplate swashes
+Rules:    - Ink #292724 and #655b4e on #f5ede1 ground; mahogany accent #752108 only on display emphasis and active states
+          - Display DM Sans 400 at 72/78 (-0.025em, uppercase) with inline Pinyon Script swash capitals at 1.38em
+          - Editorial copy and labels uppercase DM Sans 400 at 11.5/18 (+0.04em); quotes at 18/26; list titles at 16/22
+          - Radius 0px universally; zero drop shadows; structure via 1px #c2bcb2 frames and #e1d9cd internal hairlines
+          - Asymmetric layout: left metadata lane ~33% width, right editorial column ~65%; section gaps 3x internal gaps
+          - Hover: color shift to #752108 and 2px arrow glide over 180ms cubic-bezier(0.22, 1, 0.36, 1); no bouncy motion
+Swaps:    Commercial neo-grotesque (PP Neue Montreal / ABC Diatype) -> DM Sans (Google Fonts OFL); commercial copperplate swash (Bickham / Snell Roundhand) -> Pinyon Script (Google Fonts OFL)
+Avoid:    rounded corners above 0px, drop shadows, pill buttons, weights above 500, pure #000000 ink, pure #ffffff paper
+-->
+
+<template id="palette" data-name="Palette · warm alabaster, obsidian ink, mahogany accent" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 12px/18px var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .strip { display: flex; height: 116px; border: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 16px; margin-top: 24px; }
+    .swatch { display: block; width: 100%; height: 28px; margin-bottom: 10px; border: 1px solid var(--taste-line); }
+    .hex { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .role { margin-top: 2px; font-size: 11px; line-height: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:43;background:#f5ede1"></div>
+      <div style="flex:12;background:#f8f5f1"></div>
+      <div style="flex:8;background:#ece5d9"></div>
+      <div style="flex:7;background:#c2bcb2"></div>
+      <div style="flex:9;background:#655b4e"></div>
+      <div style="flex:13;background:#292724"></div>
+      <div style="flex:5;background:#1c1915"></div>
+      <div style="flex:3;background:#752108"></div>
+    </div>
+    <div class="keys">
+      <div><span class="swatch" style="background:#f5ede1"></span><div class="hex">#F5EDE1</div><div class="role">Ground · 43% page paper</div></div>
+      <div><span class="swatch" style="background:#f8f5f1"></span><div class="hex">#F8F5F1</div><div class="role">Surface · elevated light</div></div>
+      <div><span class="swatch" style="background:#ece5d9"></span><div class="hex">#ECE5D9</div><div class="role">Muted · soft fill & rule</div></div>
+      <div><span class="swatch" style="background:#c2bcb2"></span><div class="hex">#C2BCB2</div><div class="role">Line · 1px card frame</div></div>
+      <div><span class="swatch" style="background:#655b4e"></span><div class="hex">#655B4E</div><div class="role">Ink soft · eyebrows, meta</div></div>
+      <div><span class="swatch" style="background:#292724"></span><div class="hex">#292724</div><div class="role">Ink · headlines & copy</div></div>
+      <div><span class="swatch" style="background:#1c1915"></span><div class="hex">#1C1915</div><div class="role">Dark band · photo overlay</div></div>
+      <div><span class="swatch" style="background:#752108"></span><div class="hex">#752108</div><div class="role">Accent · editorial mark</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · DM Sans and Pinyon Script (Google Fonts)" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 32px; }
+    .spec { border-top: 1px solid var(--taste-line); padding-top: 24px; }
+    .spec:first-child { border-top: 0; padding-top: 0; }
+    .head { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+    .aa { font-size: 96px; line-height: 0.84; letter-spacing: -0.04em; font-weight: 300; }
+    .aa-script { font-family: var(--taste-script); font-size: 112px; line-height: 0.78; font-weight: 400; color: var(--taste-accent); padding-right: 10px; }
+    .set { font-size: 13px; line-height: 20px; letter-spacing: 0.04em; color: var(--taste-ink-soft); word-break: break-word; }
+    .set-script { font-family: var(--taste-script); font-size: 28px; line-height: 36px; color: var(--taste-ink); }
+    .weights { margin-top: 20px; border-top: 1px solid var(--taste-line-subtle); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line-subtle); font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; }
+    .wrow span { font-size: 11px; font-weight: 400; letter-spacing: 0.05em; color: var(--taste-ink-soft); }
+    .swap { margin-top: 14px; font-size: 11px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="spec">
+      <div class="head">
+        <div class="aa">Aa</div>
+        <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights">
+        <div class="wrow" style="font-weight:300">Maison Solène <span>300 · monumental wordmark</span></div>
+        <div class="wrow" style="font-weight:400">Atelier Rituals <span>400 · display, quotes, rows, copy</span></div>
+        <div class="wrow" style="font-weight:500">Reserve Session <span>500 · underlined action links</span></div>
+      </div>
+      <div class="swap">DM Sans (Google Fonts OFL) · swap for commercial editorial neo-grotesque</div>
+    </div>
+    <div class="spec">
+      <div class="head">
+        <div class="aa-script">Rb</div>
+        <div class="set-script">A B C D E L M O R S W Y &amp;</div>
+      </div>
+      <div class="swap">Pinyon Script (Google Fonts OFL, 400) · swap for Bickham / Snell Roundhand · single inline capitals only</div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · monumental display to micro-index" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px; }
+    .row { display: grid; grid-template-columns: 1fr 205px; align-items: baseline; gap: 24px; padding: 18px 0; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 4px; }
+    .row:last-child { padding-bottom: 4px; }
+    .swash { font-family: var(--taste-script); font-size: 1.38em; line-height: 0.72; font-weight: 400; display: inline-block; margin: 0 0.05em 0 0; vertical-align: -0.04em; text-transform: none; }
+    .meta { font-size: 11px; line-height: 16px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+    .link-sample { display: inline-block; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--taste-ink); padding-bottom: 3px; }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <div style="font: 300 84px/80px var(--taste-sans); letter-spacing: -0.04em; text-transform: uppercase;">SOLÈNE</div>
+      <div class="meta">wordmark · 300 · 84/80<br>−0.04em · scale 160px</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 54px/60px var(--taste-sans); letter-spacing: -0.025em; text-transform: uppercase;"><span class="swash">C</span>URATED <span class="swash">C</span>RAFT</div>
+      <div class="meta">display · 400 · 72/78<br>−0.025em · swash 1.38em</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 18px/26px var(--taste-sans); letter-spacing: 0.01em; text-transform: uppercase;">“EVERY APPOINTMENT FELT UNHURRIED, QUIET, AND METICULOUSLY TAILORED.”</div>
+      <div class="meta">quote · 400 · 18/26<br>+0.01em · uppercase</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 16px/22px var(--taste-sans); letter-spacing: 0.02em; text-transform: uppercase;">TAILORED BOTANICAL RITUALS</div>
+      <div class="meta">list title · 400 · 16/22<br>+0.02em · uppercase</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 14px/22px var(--taste-sans); letter-spacing: 0.01em; color: var(--taste-ink-soft);">Light mineral light, calm acoustics, and small-batch botanical formulations prepared fresh before every session.</div>
+      <div class="meta">body · 400 · 14/22<br>+0.01em · sentence</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 11.5px/18px var(--taste-sans); letter-spacing: 0.04em; text-transform: uppercase;">THOUGHTFULLY TAILORED SESSIONS CRAFTED TO RESTORE CALM AND CONFIDENCE.</div>
+      <div class="meta">editorial · 400 · 11.5/18<br>+0.04em · uppercase</div>
+    </div>
+    <div class="row">
+      <div><span class="link-sample">EXPLORE RITUAL ↗</span></div>
+      <div class="meta">action · 500 · 11/14<br>+0.06em · 1px rule</div>
+    </div>
+    <div class="row">
+      <div style="font: 400 11px/14px var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums;">01 · SIGNATURE ATELIER</div>
+      <div class="meta">eyebrow · 400 · 11/14<br>+0.08em · tabular</div>
+    </div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · framed editorial statement with copperplate swash" data-w="920">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .outer { padding: 36px; }
+    .frame { position: relative; border: 1px solid var(--taste-line); padding: 48px 40px 44px; background: var(--taste-ground); }
+    .eyebrow { text-align: center; font-size: 11px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .stage { position: relative; margin: 36px 0 32px; display: grid; place-items: center; }
+    .portrait { width: 320px; height: 340px; position: relative; overflow: hidden; background: linear-gradient(165deg, #d7cec4 0%, #c6b8aa 38%, #a68c76 74%, #7a5c46 100%); }
+    .portrait svg { display: block; width: 100%; height: 100%; }
+    .headline { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 58px; line-height: 62px; font-weight: 400; letter-spacing: -0.025em; text-transform: uppercase; pointer-events: none; white-space: nowrap; }
+    .mahogany { color: var(--taste-accent); }
+    .obsidian { color: var(--taste-ink); }
+    .swash { font-family: var(--taste-script); font-size: 1.44em; line-height: 0.7; font-weight: 400; display: inline-block; vertical-align: -0.06em; text-transform: none; }
+    .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: transparent; color: var(--taste-ink); cursor: pointer; display: grid; place-items: center; transition: color 180ms var(--taste-ease), transform 180ms var(--taste-ease); }
+    .arrow.left { left: 8px; }
+    .arrow.right { right: 8px; }
+    .arrow:hover { color: var(--taste-accent); }
+    .arrow.left:hover { transform: translate(-2px, -50%); }
+    .arrow.right:hover { transform: translate(2px, -50%); }
+    .arrow:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 2px; }
+    .metrics { width: 320px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .metric-val { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0.04em; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .metric-lbl { margin-top: 2px; font-size: 10.5px; line-height: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+  </style>
+  <div class="outer">
+    <div class="frame">
+      <div class="eyebrow">QUIET TRANSFORMATIONS</div>
+      <div class="stage">
+        <button class="arrow left" type="button" aria-label="Previous study">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M14 9H4M8 5L4 9l4 4"/></svg>
+        </button>
+        <div class="portrait" role="img" aria-label="Warm editorial sunlit still life of alabaster vessel and magnolia stem">
+          <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ded6cb"/>
+                <stop offset="50%" stop-color="#c9bba9"/>
+                <stop offset="100%" stop-color="#9e8772"/>
+              </linearGradient>
+              <radialGradient id="sun" cx="68%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#f5ede1" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#c49e7b" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#4e3929" stop-opacity="0.38"/>
+              </radialGradient>
+              <linearGradient id="vessel" x1="0" y1="0" x2="1" y2="0.4">
+                <stop offset="0%" stop-color="#efe6d8"/>
+                <stop offset="48%" stop-color="#ccb69f"/>
+                <stop offset="100%" stop-color="#765a45"/>
+              </linearGradient>
+              <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#faf6ef"/>
+                <stop offset="100%" stop-color="#dfd2c0"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="340" fill="url(#wall)"/>
+            <rect width="320" height="340" fill="url(#sun)"/>
+            <rect x="0" y="258" width="320" height="82" fill="#8d745f" fill-opacity="0.32"/>
+            <line x1="0" y1="258" x2="320" y2="258" stroke="#f5ede1" stroke-opacity="0.35"/>
+            <path d="M168 340 C168 255, 198 214, 214 148" fill="none" stroke="#5a4738" stroke-width="2.2"/>
+            <path d="M188 228 C142 212, 114 234, 108 266 C138 272, 174 260, 188 228 Z" fill="url(#petal)" fill-opacity="0.92"/>
+            <path d="M196 196 C158 176, 134 150, 142 122 C172 134, 194 164, 196 196 Z" fill="url(#petal)" fill-opacity="0.96"/>
+            <path d="M210 162 C238 140, 266 146, 274 172 C248 184, 224 180, 210 162 Z" fill="url(#petal)" fill-opacity="0.88"/>
+            <path d="M108 272 C108 216, 128 192, 148 192 L176 192 C196 192, 216 216, 216 272 L210 340 L114 340 Z" fill="url(#vessel)"/>
+            <ellipse cx="162" cy="192" rx="18" ry="5" fill="#705642" fill-opacity="0.45"/>
+          </svg>
+        </div>
+        <button class="arrow right" type="button" aria-label="Next study">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
+        </button>
+        <div class="headline">
+          <span class="mahogany"><span class="swash">Y</span>OU</span> <span class="obsidian">CAN SEE <span class="swash">&amp;</span></span> <span class="mahogany">FEEL</span>
+        </div>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-val">96%</div>
+          <div class="metric-lbl">Client retention rate</div>
+        </div>
+        <div>
+          <div class="metric-val">4.8K+</div>
+          <div class="metric-lbl">Sessions completed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="controls" data-name="Controls · editorial links and architectural buttons" data-w="660">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: 112px repeat(4, 1fr); gap: 22px 16px; padding: 32px; align-items: center; }
+    .col-head { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .row-lbl { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .u-link { display: inline-flex; align-items: center; gap: 6px; padding: 0 0 4px; background: none; border: 0; border-bottom: 1px solid var(--taste-ink); color: var(--taste-ink); font: 500 11px/14px var(--taste-sans); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: color 180ms var(--taste-ease), border-color 180ms var(--taste-ease); }
+    .u-link svg { transition: transform 180ms var(--taste-ease); }
+    .u-link:hover, .u-link.is-hover { color: var(--taste-accent); border-color: var(--taste-accent); }
+    .u-link:hover svg, .u-link.is-hover svg { transform: translate(2px, -2px); }
+    .u-link:active, .u-link.is-press { opacity: 0.72; }
+    .u-link:focus-visible, .u-link.is-focus { outline: 1px solid var(--taste-ink); outline-offset: 4px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 0; font: 500 11px/14px var(--taste-sans); letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer; transition: background-color 180ms var(--taste-ease), color 180ms var(--taste-ease), border-color 180ms var(--taste-ease); }
+    .btn-primary { background: var(--taste-ink); color: var(--taste-ink-inverse); border: 1px solid var(--taste-ink); }
+    .btn-primary:hover, .btn-primary.is-hover { background: var(--taste-accent); border-color: var(--taste-accent); }
+    .btn-primary:active, .btn-primary.is-press { background: #1c1915; border-color: #1c1915; }
+    .btn-secondary { background: transparent; color: var(--taste-ink); border: 1px solid var(--taste-line); }
+    .btn-secondary:hover, .btn-secondary.is-hover { border-color: var(--taste-ink); background: var(--taste-surface-muted); }
+    .btn-secondary:active, .btn-secondary.is-press { background: #e1d9cd; }
+    .btn:focus-visible, .btn.is-focus { outline: 1px solid var(--taste-accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .u-link, .u-link svg, .btn { transition: none; } }
+  </style>
+  <div class="grid">
+    <span></span>
+    <span class="col-head">Rest</span><span class="col-head">Hover</span><span class="col-head">Press</span><span class="col-head">Focus</span>
+
+    <span class="row-lbl">Underline CTA</span>
+    <div><button class="u-link" type="button">Book session <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8v4.5"/></svg></button></div>
+    <div><button class="u-link is-hover" type="button">Book session <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8v4.5"/></svg></button></div>
+    <div><button class="u-link is-press" type="button">Book session <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8v4.5"/></svg></button></div>
+    <div><button class="u-link is-focus" type="button">Book session <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8v4.5"/></svg></button></div>
+
+    <span class="row-lbl">Solid 0px</span>
+    <div><button class="btn btn-primary" type="button">Reserve</button></div>
+    <div><button class="btn btn-primary is-hover" type="button">Reserve</button></div>
+    <div><button class="btn btn-primary is-press" type="button">Reserve</button></div>
+    <div><button class="btn btn-primary is-focus" type="button">Reserve</button></div>
+
+    <span class="row-lbl">Hairline 0px</span>
+    <div><button class="btn btn-secondary" type="button">View menu</button></div>
+    <div><button class="btn btn-secondary is-hover" type="button">View menu</button></div>
+    <div><button class="btn btn-secondary is-press" type="button">View menu</button></div>
+    <div><button class="btn btn-secondary is-focus" type="button">View menu</button></div>
+  </div>
+</template>
+
+<template id="numbered-list" data-name="List · numbered studio pillars with 1px hairlines" data-w="580">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .list { border-top: 1px solid var(--taste-line); }
+    .item { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 18px 0; background: none; border: 0; border-bottom: 1px solid var(--taste-line); color: var(--taste-ink); font: 400 16px/22px var(--taste-sans); letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; text-align: left; transition: color 180ms var(--taste-ease), padding-left 180ms var(--taste-ease), border-color 180ms var(--taste-ease); }
+    .num { font-size: 13px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; transition: color 180ms var(--taste-ease); }
+    .item:hover, .item.is-active { color: var(--taste-accent); border-bottom-color: var(--taste-ink); padding-left: 4px; }
+    .item:hover .num, .item.is-active .num { color: var(--taste-accent); }
+    .item:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .item, .num { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="list">
+      <button class="item" type="button"><span>Bespoke Consultation</span><span class="num">01</span></button>
+      <button class="item is-active" type="button"><span>Master Estheticians</span><span class="num">02</span></button>
+      <button class="item" type="button"><span>Quiet Mineral Suites</span><span class="num">03</span></button>
+      <button class="item" type="button"><span>Small-Batch Botanicals</span><span class="num">04</span></button>
+      <button class="item" type="button"><span>Unhurried Hygiene Rituals</span><span class="num">05</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="service-card" data-name="Card · numbered editorial service tile" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .index { font-size: 11px; line-height: 14px; letter-spacing: 0.08em; color: var(--taste-ink-soft); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+    .media { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #cfc9c0; }
+    .media svg { display: block; width: 100%; height: 100%; }
+    .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+    .title { font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+    .items { font-size: 11px; line-height: 17px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .cta { display: inline-block; margin-top: 12px; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--taste-ink); text-decoration: none; border-bottom: 1px solid var(--taste-ink); padding-bottom: 3px; transition: color 180ms var(--taste-ease), border-color 180ms var(--taste-ease); }
+    .cta:hover { color: var(--taste-accent); border-color: var(--taste-accent); }
+    .cta:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="index">01</div>
+    <div class="media" role="img" aria-label="Minimalist limestone plinth and botanical oil bottle in soft daylight">
+      <svg viewBox="0 0 364 364" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#dedad2"/>
+            <stop offset="100%" stop-color="#bab3a6"/>
+          </linearGradient>
+          <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3c2f25"/>
+            <stop offset="45%" stop-color="#69523f"/>
+            <stop offset="100%" stop-color="#221b16"/>
+          </linearGradient>
+        </defs>
+        <rect width="364" height="364" fill="url(#bg1)"/>
+        <polygon points="0,264 364,234 364,364 0,364" fill="#d3cabd"/>
+        <ellipse cx="192" cy="276" rx="76" ry="14" fill="#292724" fill-opacity="0.14"/>
+        <rect x="138" y="138" width="88" height="138" fill="url(#bottle)"/>
+        <rect x="150" y="170" width="64" height="72" fill="#f5ede1"/>
+        <line x1="162" y1="196" x2="202" y2="196" stroke="#292724" stroke-width="1"/>
+        <line x1="168" y1="210" x2="196" y2="210" stroke="#655b4e" stroke-width="1"/>
+        <rect x="166" y="114" width="32" height="24" fill="#292724"/>
+        <rect x="172" y="96" width="20" height="18" fill="#52463a"/>
+      </svg>
+    </div>
+    <div class="foot">
+      <div class="title">Botanical Skin</div>
+      <div>
+        <div class="items">Lymphatic Sculpt<br>Barrier Infusion<br>Enzyme Polish</div>
+        <a class="cta" href="#service-card">Explore Ritual</a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="testimonial-card" data-name="Card · hairline-framed client review" data-w="480">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .card { border: 1px solid var(--taste-line); padding: 28px 28px 24px; display: flex; flex-direction: column; min-height: 360px; justify-content: space-between; }
+    .rating { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .stars { display: inline-flex; gap: 3px; color: var(--taste-ink); }
+    blockquote { margin: 22px 0 0; font-size: 18px; line-height: 26px; font-weight: 400; letter-spacing: 0.01em; text-transform: uppercase; color: var(--taste-ink); }
+    .author { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--taste-line-subtle); display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 42px; height: 42px; flex-shrink: 0; background: linear-gradient(145deg, #d7c9b8, #9c8671); overflow: hidden; }
+    .name { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+    .role { margin-top: 2px; font-size: 10.5px; line-height: 14px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="card">
+      <div>
+        <div class="rating">
+          <span class="stars" aria-label="5 out of 5 stars">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>
+          </span>
+          <span>4.9 / AVERAGE RATING</span>
+        </div>
+        <blockquote>“THE SILENCE, THE WARM STONE LIGHT, AND THE PRECISION OF EVERY STEP MADE THE SESSION FEEL RESTORATIVE FROM MINUTE ONE.”</blockquote>
+      </div>
+      <div class="author">
+        <div class="avatar" role="img" aria-label="Warm monochrome portrait illustration of Claire Moreau">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+            <rect width="42" height="42" fill="#d9cfc2"/>
+            <circle cx="21" cy="16" r="7" fill="#7a6554"/>
+            <path d="M8 42 C9 31, 14 27, 21 27 C28 27, 33 31, 34 42 Z" fill="#3a322b"/>
+          </svg>
+        </div>
+        <div>
+          <div class="name">Claire Moreau</div>
+          <div class="role">Botanical Skin Guest</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="layout-rhythm" data-name="Layout · asymmetric 33/65 editorial grid and metrics" data-w="760">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 40px 36px; display: grid; grid-template-columns: 33% 1fr; gap: 24px; align-items: start; }
+    .eyebrow { padding-top: 10px; font-size: 11px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    h2 { margin: 0; font-size: 46px; line-height: 50px; font-weight: 400; letter-spacing: -0.025em; text-transform: uppercase; }
+    .swash { font-family: var(--taste-script); font-size: 1.4em; line-height: 0.7; font-weight: 400; display: inline-block; margin: 0 0.05em 0 0; vertical-align: -0.05em; text-transform: none; }
+    .copy { margin: 24px 0 0; max-width: 440px; font-size: 11.5px; line-height: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .more { display: inline-block; margin-top: 20px; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--taste-ink); text-decoration: none; border-bottom: 1px solid var(--taste-ink); padding-bottom: 3px; }
+    .more:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 3px; }
+    .stats { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--taste-line-subtle); display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 380px; }
+    .val { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    .lbl { margin-top: 2px; font-size: 10.5px; line-height: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="eyebrow">Our Philosophy</div>
+    <div>
+      <h2>A <span class="swash">Q</span>UIET <span class="swash">R</span>ITUAL<br>SHAPED AROUND<br>STILLNESS</h2>
+      <p class="copy">Each session begins with unhurried listening, natural daylight, and measured techniques tailored to skin, hair, and rhythm.</p>
+      <a class="more" href="#layout-rhythm">Read Our Story</a>
+      <div class="stats">
+        <div><div class="val">12+</div><div class="lbl">Years of atelier craft</div></div>
+        <div><div class="val">4.8K+</div><div class="lbl">Guests welcomed</div></div>
+        <div><div class="val">14</div><div class="lbl">Master specialists</div></div>
+        <div><div class="val">4.9 ★</div><div class="lbl">Average guest rating</div></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="application" data-name="Application · minimalist appointment reservation panel" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .panel { border: 1px solid var(--taste-line); background: var(--taste-surface); padding: 32px; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 20px; border-bottom: 1px solid var(--taste-line-subtle); }
+    .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .step { font-size: 11px; letter-spacing: 0.06em; color: var(--taste-accent); font-variant-numeric: tabular-nums; }
+    h3 { margin: 22px 0 24px; font-size: 30px; line-height: 34px; font-weight: 400; letter-spacing: -0.02em; text-transform: uppercase; }
+    .swash { font-family: var(--taste-script); font-size: 1.42em; line-height: 0.7; font-weight: 400; display: inline-block; margin: 0 0.05em 0 0; vertical-align: -0.05em; text-transform: none; color: var(--taste-accent); }
+    .field { margin-bottom: 18px; }
+    label { display: block; margin-bottom: 6px; font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    input { width: 100%; box-sizing: border-box; padding: 11px 0; background: transparent; border: 0; border-bottom: 1px solid var(--taste-line); border-radius: 0; color: var(--taste-ink); font: 400 14px/20px var(--taste-sans); transition: border-color 180ms var(--taste-ease); }
+    input::placeholder { color: #9a9185; }
+    input:focus { outline: none; border-bottom-color: var(--taste-accent); }
+    input:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 4px; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .slot { padding: 10px 8px; background: transparent; border: 1px solid var(--taste-line); border-radius: 0; color: var(--taste-ink); font: 400 11px/14px var(--taste-sans); letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color 180ms var(--taste-ease), background-color 180ms var(--taste-ease), color 180ms var(--taste-ease); }
+    .slot:hover { border-color: var(--taste-ink); }
+    .slot.is-selected { background: var(--taste-ink); border-color: var(--taste-ink); color: var(--taste-ink-inverse); }
+    .slot:focus-visible { outline: 1px solid var(--taste-accent); outline-offset: 2px; }
+    .actions { margin-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+    .submit { padding: 13px 22px; background: var(--taste-ink); color: var(--taste-ink-inverse); border: 1px solid var(--taste-ink); border-radius: 0; font: 500 11px/14px var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 180ms var(--taste-ease), border-color 180ms var(--taste-ease); }
+    .submit:hover { background: var(--taste-accent); border-color: var(--taste-accent); }
+    .submit:focus-visible { outline: 1px solid var(--taste-accent); outline-offset: 3px; }
+    .note { font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) { input, .slot, .submit { transition: none; } }
+  </style>
+  <div class="wrap">
+    <form class="panel" onsubmit="return false">
+      <div class="top">
+        <span class="eyebrow">Private Suite Booking</span>
+        <span class="step">01 / 02</span>
+      </div>
+      <h3><span class="swash">R</span>ESERVE YOUR SESSION</h3>
+      <div class="field">
+        <label for="guest-name">Guest Name</label>
+        <input id="guest-name" type="text" value="Camille Laurent" placeholder="Full name">
+      </div>
+      <div class="field">
+        <label for="ritual">Selected Ritual</label>
+        <input id="ritual" type="text" value="Botanical Barrier Infusion · 75 Min" placeholder="Choose ritual">
+      </div>
+      <div class="field">
+        <label>Thursday · 18 Dec</label>
+        <div class="slots">
+          <button class="slot" type="button">10:30 AM</button>
+          <button class="slot is-selected" type="button">01:00 PM</button>
+          <button class="slot" type="button">04:15 PM</button>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="note">Complimentary 24h reschedule</span>
+        <button class="submit" type="submit">Confirm Request ↗</button>
+      </div>
+    </form>
+  </div>
+</template>
+</body>
+</html>
