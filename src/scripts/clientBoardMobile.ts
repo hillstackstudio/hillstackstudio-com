@@ -77,23 +77,28 @@ neueface-annotate {
   }
 }
 
-/* Mobile / Tablet Vertical Cards Feed Mode (native document scroll) */
-html:has(body.tc-mobile-stack),
+/* Mobile / Tablet Vertical Cards Feed Mode (single bounded scroll container on body for iOS Safari iframe compatibility) */
+html:has(body.tc-mobile-stack) {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
 body.tc-mobile-stack {
-  height: auto !important;
-  min-height: 100%;
+  height: 100% !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
 }
 
 body.tc-mobile-stack .tc-viewport {
   position: static !important;
   inset: auto !important;
+  height: auto !important;
   overflow: visible !important;
-  touch-action: pan-y pinch-zoom !important;
-  padding: 16px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y !important;
+  padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
@@ -385,9 +390,11 @@ function enhanceBoardDocument(doc: Document, win: Window) {
     }
 
     if (isCards) {
+      doc.body.scrollTop = 0;
       win.scrollTo(0, 0);
       win.requestAnimationFrame(() => layoutCards());
     } else {
+      doc.body.scrollTop = 0;
       win.scrollTo(0, 0);
       clearCardLayout();
       win.requestAnimationFrame(() => triggerFit());
@@ -413,11 +420,21 @@ function enhanceBoardDocument(doc: Document, win: Window) {
   }
   win.addEventListener('pagehide', () => frameResizeObserver.disconnect(), { once: true });
 
-  // While in vertical Cards mode, stop Taste Canvas's wheel/keyboard pan handlers from calling preventDefault()
-  // so native vertical scrolling works seamlessly with touch, trackpad, mouse wheel, and keyboard
+  // While in vertical Cards mode, stop Taste Canvas's canvas pan/wheel/keyboard handlers
+  // so native vertical scrolling works smoothly on iOS Safari, Android, trackpad, mouse wheel, and keyboard
   win.addEventListener(
     'wheel',
     (e: WheelEvent) => {
+      if (doc.body.classList.contains('tc-mobile-stack')) {
+        e.stopPropagation();
+      }
+    },
+    { capture: true, passive: true }
+  );
+
+  win.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
       if (doc.body.classList.contains('tc-mobile-stack')) {
         e.stopPropagation();
       }
@@ -430,7 +447,7 @@ function enhanceBoardDocument(doc: Document, win: Window) {
     (e: KeyboardEvent) => {
       if (
         doc.body.classList.contains('tc-mobile-stack') &&
-        (e.code === 'Space' || e.key.startsWith('Arrow')) &&
+        (e.code === 'Space' || e.key.startsWith('Arrow') || e.key === 'PageDown' || e.key === 'PageUp') &&
         !isInteractiveTarget(e.target)
       ) {
         e.stopPropagation();
@@ -473,65 +490,65 @@ function enhanceBoardDocument(doc: Document, win: Window) {
     }
   });
 
-  // 6. Enable smooth 1-finger touch pan anywhere inside cards in Canvas mode
+  // 6. Enable smooth 1-finger touch pan anywhere inside cards in Canvas mode (iOS Safari + Android)
   //    (native board.html only 1-finger pans on empty space around cards; this delegates
-  //    to board.html's native wheel-pan handler while keeping 2-finger pinch-zoom untouched)
-  const activeTouches = new Map<number, { x: number; y: number; inCard: boolean; moved: boolean }>();
+  //    to board.html's native wheel-pan handler while yielding immediately to 2-finger pinch-zoom)
+  let touchDrag: { x: number; y: number; active: boolean } = { x: 0, y: 0, active: false };
 
   viewport.addEventListener(
-    'pointerdown',
-    (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') return;
-      if (doc.body.classList.contains('tc-mobile-stack')) return;
-      if (doc.documentElement.hasAttribute('data-annotating')) return;
-
+    'touchstart',
+    (e: TouchEvent) => {
+      if (doc.body.classList.contains('tc-mobile-stack') || e.touches.length !== 1) {
+        touchDrag.active = false;
+        return;
+      }
       const target = e.target instanceof Element ? e.target : null;
       const inCard = Boolean(target?.closest('.tc-frame')) && !isInteractiveTarget(target);
-      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY, inCard, moved: false });
+      if (!inCard) {
+        touchDrag.active = false;
+        return;
+      }
+      const t = e.touches[0];
+      touchDrag = { x: t.clientX, y: t.clientY, active: true };
     },
-    true
+    { capture: true, passive: true }
   );
 
   viewport.addEventListener(
-    'pointermove',
-    (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') return;
-      const state = activeTouches.get(e.pointerId);
-      if (!state) return;
-
-      const dx = e.clientX - state.x;
-      const dy = e.clientY - state.y;
-      state.x = e.clientX;
-      state.y = e.clientY;
-
-      if (doc.body.classList.contains('tc-mobile-stack')) return;
-      if (doc.documentElement.hasAttribute('data-annotating')) return;
-
-      // Only assist when 1 finger drags inside a card; 2 fingers are handled natively for pinch/pan
-      if (activeTouches.size === 1 && state.inCard) {
-        if (!state.moved && Math.abs(dx) + Math.abs(dy) < 2) return;
-        state.moved = true;
-        const IframeWheelEvent = (win as Window & typeof globalThis).WheelEvent ?? WheelEvent;
-        viewport.dispatchEvent(
-          new IframeWheelEvent('wheel', {
-            deltaX: -dx,
-            deltaY: -dy,
-            bubbles: false,
-            cancelable: true,
-          })
-        );
+    'touchmove',
+    (e: TouchEvent) => {
+      if (doc.body.classList.contains('tc-mobile-stack') || !touchDrag.active) return;
+      if (e.touches.length !== 1) {
+        touchDrag.active = false;
+        return;
       }
+      const t = e.touches[0];
+      const dx = t.clientX - touchDrag.x;
+      const dy = t.clientY - touchDrag.y;
+      touchDrag.x = t.clientX;
+      touchDrag.y = t.clientY;
+
+      e.preventDefault();
+      const IframeWheelEvent = (win as Window & typeof globalThis).WheelEvent ?? WheelEvent;
+      viewport.dispatchEvent(
+        new IframeWheelEvent('wheel', {
+          deltaX: -dx,
+          deltaY: -dy,
+          bubbles: false,
+          cancelable: true,
+        })
+      );
     },
-    true
+    { capture: true, passive: false }
   );
 
-  const clearTouch = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') {
-      activeTouches.delete(e.pointerId);
+  const endTouchDrag = (e: TouchEvent) => {
+    if (e.touches.length !== 1) {
+      touchDrag.active = false;
     }
   };
-  viewport.addEventListener('pointerup', clearTouch, true);
-  viewport.addEventListener('pointercancel', clearTouch, true);
+  viewport.addEventListener('touchend', endTouchDrag, { capture: true, passive: true });
+  viewport.addEventListener('touchcancel', endTouchDrag, { capture: true, passive: true });
 
   // 7. Apply initial view mode (Cards on phones < 768px, Canvas on tablet/desktop)
   applyViewMode(getPreferredViewMode(), false);
