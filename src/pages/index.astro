@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.tsx';
 import Services from '../components/Services.tsx';
+import VerifiedAgency from '../components/VerifiedAgency.astro';
 import RecentWork from '../components/RecentWork.tsx';
 import Advantage from '../components/Advantage.astro';
 import WebsiteCost from '../components/WebsiteCost.astro';
@@ -30,6 +31,7 @@ import siteContext from '../data/siteContext.json';
     />
 
     <Services client:load services={siteContext.services} />
+    <VerifiedAgency />
     <RecentWork client:visible />
     <Advantage />
     <WebsiteCost />
