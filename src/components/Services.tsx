@@ -388,8 +388,8 @@ const DevelopmentGraphic: React.FC = () => (
 const PartnerGraphic: React.FC = () => {
   const rows = [
     { label: 'Cloud Hosting & SSL', status: 'Active' },
-    { label: 'Business Data Schema', status: 'Synced' },
     { label: 'Google Business Profile', status: 'Synced' },
+    { label: 'Apple Brand Profile', status: 'Synced' },
     { label: 'OpenAI Business Hub', status: 'Synced' },
     { label: '24/7 Monitoring', status: '99.9%' },
   ];
