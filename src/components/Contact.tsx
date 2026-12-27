@@ -80,7 +80,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 max-w-3xl mx-auto">
           <h2 className="text-[2.5rem] sm:text-4xl md:text-5xl font-extrabold text-[#0B0F19] tracking-tight leading-[1.08] mb-6">
-            Improve your digital presence
+            Improve Your Digital Presence
           </h2>
           <p className="text-lg text-slate-600 leading-relaxed">
             To get in touch, you may submit the form below or send an email to:{' '}

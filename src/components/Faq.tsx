@@ -50,7 +50,7 @@ const defaultFaqs: FaqItem[] = [
 ];
 
 const Faq: React.FC<FaqProps> = ({
-  title = "Frequently asked questions",
+  title = "Frequently Asked Questions",
   items = defaultFaqs
 }) => {
   // First item open by default matching reference design

@@ -299,8 +299,7 @@ const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
               letterSpacing: '-0.03em',
             }}
           >
-            <span className="block">Built for discovery,</span>
-            <span className="block sm:whitespace-nowrap">Designed for conversion</span>
+            Built For Discovery
           </h2>
         </div>
 
