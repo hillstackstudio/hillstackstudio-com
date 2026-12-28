@@ -635,7 +635,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
           aria-hidden="true"
         >
           <div
-            className="absolute top-0 bottom-0 rounded-full bg-slate-500 transition-[left,width] duration-150 ease-out"
+            className="absolute top-0 bottom-0 rounded-full bg-[#0F766E] transition-[left,width] duration-150 ease-out"
             style={{
               width: `${progress.widthPct}%`,
               left: `${progress.leftPct}%`,

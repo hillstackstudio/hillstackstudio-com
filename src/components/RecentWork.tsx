@@ -165,7 +165,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
               aria-hidden="true"
             >
               <div
-                className="absolute top-0 bottom-0 rounded-full bg-slate-500 transition-[left] duration-300 ease-out"
+                className="absolute top-0 bottom-0 rounded-full bg-[#0F766E] transition-[left] duration-300 ease-out"
                 style={{
                   width: `${100 / totalSlides}%`,
                   left: `${(activeSlide / totalSlides) * 100}%`,
