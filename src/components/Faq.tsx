@@ -75,19 +75,6 @@ const Faq: React.FC<FaqProps> = ({
 
   return (
     <section id="faq" className="relative py-20 md:py-28 section-divider-b">
-      {/* Forward Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
-      <div
-        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
-        aria-hidden="true"
-      >
-        <div
-          className="page-frame-rails__inner mx-auto h-full w-full"
-          style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
-          }}
-        />
-      </div>
-
       {/* FAQ Schema Markup for Search Engines and AI Crawlers */}
       <script
         type="application/ld+json"

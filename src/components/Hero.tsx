@@ -19,18 +19,6 @@ const Hero: React.FC<HeroProps> = ({
 }) => {
   return (
     <section className="relative overflow-hidden -mt-20 pt-28 pb-16 sm:pt-36 md:pt-44 md:pb-20 section-divider-b">
-      {/* Hero Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
-      <div
-        className="page-frame-rails pointer-events-none absolute inset-0 -z-0"
-        aria-hidden="true"
-      >
-        <div
-          className="page-frame-rails__inner mx-auto h-full w-full"
-          style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
-          }}
-        />
-      </div>
       {/* Foreground Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
