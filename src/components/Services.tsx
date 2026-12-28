@@ -524,18 +524,6 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
 
   return (
     <section id="services" className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative">
-      {/* Reverse Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
-      <div
-        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
-        aria-hidden="true"
-      >
-        <div
-          className="page-frame-rails__inner mx-auto h-full w-full"
-          style={{
-            background: 'linear-gradient(180deg, #E3E9EF 0%, #E3E9EF 30%, #F2F5F8 55%, #FFFFFF 82%, #FFFFFF 100%)',
-          }}
-        />
-      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
@@ -608,17 +596,11 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
                 </div>
 
                 {/* Bottom Card Info */}
-                <div
-                  className="relative flex-1 flex flex-col justify-between p-6 overflow-hidden"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 55%, #E3E9EF 100%)',
-                  }}
-                >
+                <div className="relative flex-1 flex flex-col justify-between p-6 bg-white overflow-hidden">
                   {/* Background Shadow Number */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none select-none absolute bottom-2 right-4 z-0 font-heading text-[7.5rem] sm:text-[9rem] font-extrabold leading-[0.85] tracking-tighter text-[#169F94]/[0.14]"
+                    className="pointer-events-none select-none absolute bottom-2 right-4 z-0 font-heading text-[7.5rem] sm:text-[9rem] font-extrabold leading-[0.85] tracking-tighter text-[#0E4F4A]/[0.10]"
                   >
                     {index + 1}
                   </span>

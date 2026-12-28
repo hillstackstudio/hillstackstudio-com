@@ -9,7 +9,7 @@ export default {
           primary: '#2563EB',
           'primary-hover': '#1D4ED8',
           cardText: '#1E293B',
-          bg: '#E3E9EF',
+          bg: '#F4F6F4',
           surface: '#FFFFFF',
         }
       },

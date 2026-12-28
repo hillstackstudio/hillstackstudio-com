@@ -6,7 +6,7 @@
   :root {
     --page-frame-inset: 0.5rem;
     --page-frame-max-width: 80rem;
-    --page-frame-line-color: rgba(71, 85, 105, 0.18);
+    --page-frame-line-color: rgba(15, 118, 110, 0.16);
   }
 
   @media (min-width: 640px) {
@@ -23,13 +23,13 @@
 
   html {
     min-height: 100%;
-    background-color: #FFFFFF;
+    background-color: #F4F6F4;
     scroll-behavior: auto !important;
   }
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #FFFFFF;
+    background-color: #F4F6F4;
     min-height: 100vh;
   }
 

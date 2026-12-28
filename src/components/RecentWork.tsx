@@ -276,18 +276,6 @@ const RecentWork: React.FC<RecentWorkProps> = ({ works = defaultWorks }) => {
       id="recent-work"
       className="scroll-mt-20 sm:scroll-mt-24 py-20 md:py-28 section-divider-b relative overflow-hidden"
     >
-      {/* Forward Interior Gradient (constrained inside page frame rails; outer margins stay white) */}
-      <div
-        className="page-frame-rails pointer-events-none absolute inset-0 z-0"
-        aria-hidden="true"
-      >
-        <div
-          className="page-frame-rails__inner mx-auto h-full w-full"
-          style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 18%, #F2F5F8 45%, #E3E9EF 70%, #E3E9EF 100%)',
-          }}
-        />
-      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header matching site design system */}
         <div className="text-center mb-14 sm:mb-20 max-w-3xl mx-auto">
