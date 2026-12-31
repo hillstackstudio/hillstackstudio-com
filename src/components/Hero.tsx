@@ -13,8 +13,8 @@ interface HeroProps {
 const Hero: React.FC<HeroProps> = ({
   companyName: _companyName = "Hill Stack Studio",
   tagline: _tagline = "Locally rooted. AI Optimized.",
-  aboutText = "We pair our local search audit with custom website redesign, while managing your business profiles so searches in your service areas can lead customers straight to you.",
-  primaryCallToAction = "Audit Your Website",
+  aboutText = "We pair custom website redesigns with active business profile management so searches in your service areas can lead customers straight to you.",
+  primaryCallToAction = "Request a Refresh",
   regionalKeywords: _regionalKeywords = ["Seattle", "Bellevue", "Tacoma", "King County", "Pierce County", "Pacific Northwest"]
 }) => {
   return (

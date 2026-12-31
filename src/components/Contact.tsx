@@ -218,7 +218,7 @@ const Contact: React.FC<ContactProps> = ({ email = 'team@hillstackstudio.com' })
             <button 
               type="submit"
               disabled={status === 'submitting'}
-              className="w-full bg-black hover:bg-slate-900 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold py-4 px-8 rounded-full shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 text-base mt-2 flex items-center justify-center gap-2"
+              className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-base font-semibold leading-[1.25] tracking-[-0.01em] text-white bg-[#111111] hover:bg-[#262626] disabled:bg-slate-700 disabled:cursor-not-allowed border-0 px-5 py-3 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-all duration-200 active:scale-[0.98] mt-2"
             >
               {status === 'submitting' ? (
                 <>
