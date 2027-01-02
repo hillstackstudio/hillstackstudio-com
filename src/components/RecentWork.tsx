@@ -27,8 +27,8 @@ const defaultWorks: WorkItem[] = [
     description:
       'We partnered with Live Right Chiropractic to audit and rebuild their website from the ground up. Pairing a modern, mobile-first patient experience with AEO and local SEO architecture that makes scheduling an initial consultation effortless while improving their business visibility across AI and search engines.',
     expectations: [
-      'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT, Gemini & Siri',
-      'Streamlined mobile-first booking flow driving more patient consultation inquiries',
+      'Improved visibility across Google Search, Google Maps, and AI assistants like ChatGPT and Gemini',
+      'Ranked in the top 5 of ChatGPT and top 6 in Google Gemini just one month into joining our Local Partner Program',
       'Optimized custom site with 98/100 performance, 100/100 SEO, and 3/3 Agentic Browsing scores on Lighthouse',
     ],
     images: [
@@ -251,7 +251,7 @@ const WorkItemRow: React.FC<WorkItemRowProps> = ({ work, reversed = false }) => 
           href={`https://${work.domain}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2.5 w-fit self-center lg:self-start px-7 py-3.5 rounded-full bg-black hover:bg-slate-900 text-white font-bold text-xs uppercase tracking-[0.14em] shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2"
+          className="inline-flex items-center justify-center gap-2 w-fit self-center lg:self-start whitespace-nowrap font-sans text-base font-semibold leading-[1.25] tracking-[-0.01em] text-white bg-[#111111] hover:bg-[#262626] border-0 px-5 py-3 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-all duration-200 active:scale-[0.98] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#169F94] focus-visible:ring-offset-2"
         >
           <span>View Live Site</span>
           <svg

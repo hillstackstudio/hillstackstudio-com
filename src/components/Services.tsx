@@ -575,7 +575,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
           role="region"
           aria-roledescription="carousel"
           aria-label="Our solutions"
-          className="flex gap-6 overflow-x-auto no-scrollbar pt-3 pb-6 -mt-3 -mb-2 px-1 -mx-1 scroll-smooth snap-x snap-mandatory md:snap-none"
+          className="flex gap-6 overflow-x-auto no-scrollbar pt-3 pb-6 -mt-3 -mb-2 px-1 -mx-1 scroll-px-1 scroll-smooth snap-x snap-mandatory md:snap-none"
         >
           {displayServices.map((service, index) => {
             return (
@@ -647,7 +647,7 @@ const Services: React.FC<ServicesProps> = ({ services }) => {
         <div className="mt-12 text-center flex items-center justify-center">
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 bg-black hover:bg-slate-900 text-white font-bold py-3.5 px-8 rounded-full shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 text-base"
+            className="inline-flex items-center justify-center whitespace-nowrap font-sans text-base font-semibold leading-[1.25] tracking-[-0.01em] text-white bg-[#111111] hover:bg-[#262626] border-0 px-5 py-3 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-all duration-200 active:scale-[0.98]"
           >
             <span>Request a Consultation</span>
           </a>
